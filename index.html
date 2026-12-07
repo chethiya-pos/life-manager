@@ -834,6 +834,19 @@ function vTrade(){const tb=TAB.tr||'dash',P=S.tplan,st=tStats(),bal=tBal(),m=TAB
 function homeTiles(){const s=S.settings.mods;if(!s.media&&!s.trade)return '';const M=mediaSum(),mn=monNet(today().slice(0,7)),st=tStats(),stop=num(S.tplan.dayLoss)&&dayNet(today())<=-num(S.tplan.dayLoss);
   return `<div class="mini2">${s.trade?`<div class="mt trd" data-act="tab" data-v="trade" role="button" tabindex="0"><div class="l">📈 Trading · ${t('මේ මාසේ','this month')}</div><b>${esc(fDs(mn))}</b><small>${t('Balance','Balance')} ${esc(fD(tBal()))} · WR ${st.wr.toFixed(0)}%</small>${stop?'<div class="stp">🛑 '+t('අද නවත්තන්න','Stop today')+'</div>':''}</div>`:''}${s.media?`<div class="mt med" data-act="tab" data-v="media" role="button" tabindex="0"><div class="l">🎬 AI Videos · ${t('මේ මාසේ','this month')}</div><b>${esc(fmt(M.inc))}</b><small>${M.act} active · ${t('එන්න','due')} ${esc(fmtS(M.out))}</small></div>`:''}</div>`}
 
+
+/* ---------- VIBE POS CLIENT APPLICATION ---------- */
+const CL_URL='https://chethiya-pos.github.io/life-manager/client.html';
+const CTYPES=[['clothing','👕 රෙදි කඩේ','Clothing shop'],['restaurant','🍽️ Restaurant / Cafe','Restaurant POS'],['supermarket','🛒 Supermarket / Grocery','Supermarket'],['tile','🧱 Tile / Hardware','Tile shop'],['factory','🏭 Factory / Bites','Factory / Outlets'],['pharmacy','💊 Pharmacy','Retail POS'],['other','🏬 වෙනත්','Retail POS']];
+function clientLinkMsg(o){const ty=CTYPES.find(x=>x[0]===o.type)||CTYPES[6];const u=CL_URL+'?t='+ty[0]+(o.name?'&n='+encodeURIComponent(o.name):'');
+  return `${o.name?'ආයුබෝවන් '+o.name+' 👋':'ආයුබෝවන් 👋'}\n\n*Vibe POS* වෙත ඔබව සාදරයෙන් පිළිගන්නවා 🙏\n\nඔබේ ව්‍යාපාරයට ගැලපෙන system එක හදන්න මේ link එක open කරලා විස්තර ටික පුරවන්න:\n\n🧩 ඔබට ඕනි features tick කරලා මිල බලන්න\n🎮 System එක ඒ වෙලාවෙම try කරලා බලන්න\n⏱️ විනාඩි 3ක වැඩක්\n\n👉 ${u}\n\nප්‍රශ්නයක් තියෙනවා නම් මේ අංකයට කතා කරන්න.\n— Vibe POS | 077 840 0303`}
+function decodeApp(txt){const m=String(txt||'').match(/LMAPP:([A-Za-z0-9+/=]+)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return null}}
+function importApp(txt){const a=decodeApp(txt);if(!a||!a.ref){toast('⚠️ '+t('LMAPP code එක හම්බුනේ නෑ. මුළු message එකම paste කරන්න.','No LMAPP code found. Paste the whole message.'));return}
+  const ex=S.projects.items.find(p=>p.ref===a.ref);if(ex){toast('ℹ️ '+a.ref+' '+t('දැනටමත් තියෙනවා','already imported'));go('project',{id:ex.id});return}
+  const ty=CTYPES.find(x=>x[0]===a.type);const b=a.b||{},c=a.c||{};
+  const p={id:uid(),ref:a.ref,client:c.owner||b.name||'Client',biz:b.name||'',phone:c.wa||c.phone||'',type:ty?ty[2]:'Retail POS',status:'enquiry',total:num(a.price),start:today(),deadline:'',address:[b.addr,b.district].filter(Boolean).join(', '),payments:[],
+    tasks:['Basic Package (Billing · Stock · Reports)'].concat(a.fl||[]).map(x=>({id:uid(),t:x,done:false})),notes:'📥 Vibe POS Application '+a.ref+'\n'+(a.sum||'')+'\nඅවුරුදු ගාස්තුව: '+fmt(a.yearly)};
+  S.projects.items.unshift(p);save('projects');go('project',{id:p.id});confetti();toast('✅ '+p.client+' – '+t('Enquiry එකක් විදියට එකතු වුණා','added as an enquiry'))}
 /* ---------- WHATSAPP MESSAGES ---------- */
 const biz=()=>{const s=S.settings;return {n:s.bizName||'',ph:s.bizPhone||'',sg:s.bizSign||''}};
 function wrapMsg(body){const b=biz();return (b.n?`*${b.n}*\n\n`:'')+body+'\n\n'+(b.sg||t('ස්තූතියි! 🙏','Thank you! 🙏'))+(b.n?`\n— ${b.n}`:'')+(b.ph?` | ${b.ph}`:'')}
@@ -949,6 +962,7 @@ function vProjects(){const cnt=k=>S.projects.items.filter(p=>!PGRP[k]||PGRP[k].i
   const bal=sum(S.projects.items.filter(p=>p.status!=='enquiry'),pBal),tot=sum(S.projects.items,p=>p.total),paid=sum(S.projects.items,pPaid);
   return head('Client Projects',t('POS systems සහ අනිත් වැඩ','POS systems & other work'),'var(--pj)',HIST.length,'💻')+`<div class="wrap" style="--hc:var(--pj)">
   <div class="card"><div class="kv"><div><b>${esc(fmtS(tot))}</b><span>${t('මුළු වටිනාකම','Total value')}</span></div><div><b class="in">${esc(fmtS(paid))}</b><span>${t('ලැබුණු','Received')}</span></div><div><b class="out">${esc(fmtS(bal))}</b><span>Balance</span></div></div></div>
+  <div class="btns" style="margin-bottom:12px"><button class="btn" style="flex:1;background:#4f46e5" data-act="clink">📨 Client Link</button><button class="btn ghost" style="flex:1" data-act="cimport">📥 ${t('Application Import','Import application')}</button></div>
   <input id="pq" type="search" placeholder="🔍 ${t('Client කෙනෙක් හොයන්න','Search clients')}" value="${esc(TAB.q)}" style="margin-bottom:10px">
   <div class="seg4">${[['all',t('සියල්ල','All'),'📋'],['pending','Pending','⏳'],['progress',t('වැඩ කරමින්','Working'),'⚙️'],['done',t('ඉවරයි','Done'),'✅']].map(c=>`<button class="${TAB.proj===c[0]?'on':''}" data-act="pf" data-f="${c[0]}"><span class="sgi">${c[2]}</span><span class="sgl">${esc(c[1])}</span><span class="sgc">${cnt(c[0])}</span></button>`).join('')}</div>
   <div id="plist">${plist()}</div></div><button class="fab" data-act="padd" aria-label="Add">+</button>`}
@@ -1111,7 +1125,7 @@ function vSettings(){const s=S.settings,lb=s.lastBackup;
   <div class="note" style="margin-bottom:10px">${t('අන්තිම backup එක','Last backup')}: <b style="color:var(--ink)">${lb?esc(dfmt(lb)):t('තාම නෑ','Never')}</b></div>
   <div class="btns"><button class="btn sm" data-act="bshare">📤 ${t('Backup යවන්න','Share backup')}</button><button class="btn sm ghost" data-act="bdl">⬇ Download</button><button class="btn sm ghost" data-act="imp">⬆ ${t('Backup එක දාන්න','Restore')}</button><button class="btn sm ghost" data-act="csv">⬇ ${t('ගනුදෙනු','Transactions')} CSV</button></div></div>
   <div class="card"><h3>⚠️ ${t('අවදානම් කලාපය','Danger zone')}</h3><button class="btn sm red" data-act="reset">${t('සියලු data මකන්න','Delete all data')}</button></div>
-  <p class="note" style="text-align:center">Life Manager v4.1 · 📱 ${t('Offline වැඩ කරනවා','Works offline')}</p></div>`}
+  <p class="note" style="text-align:center">Life Manager v4.2 · 📱 ${t('Offline වැඩ කරනවා','Works offline')}</p></div>`}
 let ONB=0;
 function vIntro(){const sl=[['💼',t('ඔයාගේ වැඩ එකම තැනක','All your work in one place'),t('Client projects, payments, ගොවිතැන, පන්ති','Clients, payments, farming, classes')],['💰',t('සල්ලි හරියට manage කරන්න','Manage your money'),t('ආදායම, වියදම, එන්න දෙන්න තියෙන සල්ලි, investments','Income, expenses, debts, investments')],['🏆',t('ඉලක්ක ජය ගන්න','Reach your goals'),t('Savings goals levels 5කින්, 2027 targets','Savings goals in 5 levels, 2027 targets')]],x=sl[ONB];
   return `<div class="intro">${heroSvg(ONB===2?'e':'m')}<div class="slide" key="${ONB}"><div class="bigic">${x[0]}</div><h2>${esc(x[1])}</h2><p>${esc(x[2])}</p></div><div class="dots">${sl.map((_,i)=>`<i class="${i===ONB?'on':''}"></i>`).join('')}</div><div class="wiz" style="position:relative;padding-top:0"><button class="btn big2" data-act="onb">${ONB<2?t('ඊළඟ','Next')+' →':t('පටන් ගමු','Get started')+' 🚀'}</button>${ONB<2?`<button class="link" style="display:block;margin:14px auto 0;color:#fff" data-act="onbskip">${t('මඟ හරින්න','Skip')}</button>`:''}<div class="hrow" style="justify-content:center;margin-top:14px;gap:8px">${sel('lang',[['si','සිංහල'],['en','English']],S.settings.lang).replace('<select','<select style="width:auto;min-height:36px;padding:4px 10px;font-size:14px;background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.4)"')}</div></div></div>`}
@@ -1252,6 +1266,8 @@ const A={
  addtask:d=>{const inp=$('#nt_'+d.k),v=inp&&inp.value.trim();if(!v)return;listOf(d.k,d.pid).push({id:uid(),t:v,done:false});save(TL[d.k][0]);render();setTimeout(()=>{const i=$('#nt_'+d.k);i&&i.focus()},0)},
  sub:d=>subForm(d.sk,d.pid,d.id),
  pf:d=>{TAB.proj=d.f;render()},
+ clink:()=>form('📨 '+t('Client ට Application Link එක','Application link for client'),[{k:'type',l:t('ව්‍යාපාර වර්ගය','Business type'),type:'select',opts:CTYPES.map(x=>[x[0],x[1]])},{k:'name',l:t('Client ගේ නම (අවශ්‍ය නම්)','Client name (optional)')},{k:'phone',l:t('Client ගේ WhatsApp අංකය (අවශ්‍ය නම්)','Client WhatsApp (optional)'),type:'tel',ph:'07X XXX XXXX'}],{},o=>{const a=document.createElement('a');a.href=waHref(o.phone,clientLinkMsg(o));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}),
+ cimport:()=>form('📥 '+t('Application Import','Import application'),[{k:'txt',l:t('Client ගෙන් ආපු WhatsApp message එක මුළුමනින්ම paste කරන්න','Paste the full WhatsApp message from the client'),type:'textarea',req:1}],{},o=>setTimeout(()=>importApp(o.txt),50)),
  padd:()=>form(t('අලුත් Client Project','New client project'),PF(),{},o=>{const p=Object.assign({id:uid(),payments:[],tasks:[],notes:''},o);const s=p.status;p.status='enquiry';setStatus(p,s);S.projects.items.unshift(p);save('projects')}),
  popen:d=>(closeM(),go)('project',{id:d.id}),
  pedit:()=>{const p=curP();form(t('Project වෙනස් කරන්න','Edit project'),PF(),p,o=>{const s=o.status;delete o.status;Object.assign(p,o);setStatus(p,s);save('projects')})},
