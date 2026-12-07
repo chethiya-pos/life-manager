@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vibe POS – Business System Application</title>
-<meta name="description" content="ඔබේ ව්‍යාපාරයට ගැලපෙන POS system එක. Features තෝරලා මිල බලන්න, demo එක try කරන්න, විනාඩි 3කින් apply කරන්න.">
-<meta property="og:title" content="Vibe POS – ඔබේ ව්‍යාපාරයට Smart System එකක්">
-<meta property="og:description" content="Features තෝරලා මිල බලන්න · Demo එක try කරන්න · විනාඩි 3කින් apply කරන්න">
+<meta name="description" content="ඔබේ ව්‍යාපාරයට ගැලපෙන පද්ධතිය සඳහා අයදුම් කරන්න. අවශ්‍ය පහසුකම් තෝරා මිල බලන්න, Demo එක අත්හදා බලන්න.">
+<meta property="og:title" content="Vibe POS – ව්‍යාපාරික කළමනාකරණ පද්ධති">
+<meta property="og:description" content="අවශ්‍ය පහසුකම් තෝරා මිල බලන්න · Demo එක අත්හදා බලන්න · මිනිත්තු 3කින් අයදුම් කරන්න">
 <meta property="og:image" content="https://chethiya-pos.github.io/life-manager/og-vibepos.png">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#312e81">
@@ -144,6 +144,23 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);backgrou
 .wab{background:#e7ffdb;border-radius:12px 12px 12px 2px;padding:10px 12px;font-size:13px;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.1);margin:10px 0;font-family:inherit}
 .beep{animation:pop .35s}
 </style>
+<style>
+.seg{display:flex;background:#eef0f7;border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 6px;font-size:13px;cursor:pointer;color:var(--mute)}
+.seg button.on{background:#fff;color:#3730a3;font-weight:700;box-shadow:0 2px 0 #d9dcec,0 2px 6px rgba(0,0,0,.06)}
+.kg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kc{border-radius:16px;padding:12px;color:#fff;box-shadow:0 6px 16px rgba(15,23,42,.12);position:relative;overflow:hidden}
+.kc small{display:block;font-size:11px;opacity:.9}.kc b{display:block;font:800 19px/1.25 Inter;margin-top:2px}.kc i{font-style:normal;font-size:11px;opacity:.9}
+.kc::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.12)}
+.k1{background:linear-gradient(135deg,#4f46e5,#7c3aed)}.k2{background:linear-gradient(135deg,#059669,#10b981)}.k3{background:linear-gradient(135deg,#0284c7,#38bdf8)}.k4{background:linear-gradient(135deg,#db2777,#f472b6)}
+.chart svg{width:100%;height:auto;display:block}
+.pl .r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.pl .r:first-child{border-top:0}
+.pl .r.s{padding-left:14px;color:var(--mute);font-size:13px}.pl .r.t{font-weight:800;border-top:2px solid var(--ink);font-size:16px}
+.alert{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;font-size:13px;margin-top:8px}
+.alert.r{background:#fef2f2;color:#991b1b}.alert.y{background:#fffbeb;color:#92400e}.alert.b{background:#eff6ff;color:#1e40af}
+.disc{margin-top:4px;font-size:12px;color:#fde68a}.hint{font-size:11px;opacity:.85}
+.demo .dbody{padding-bottom:16px}.demo .dtabs{position:static;padding:6px 10px 8px;background:#eef0f7}.demo .dfoot{position:static}.demo .dtabs button{min-width:0;flex:1 1 0;padding:6px 2px;font-size:10.5px}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -154,253 +171,285 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>+v||0;
 const fmt=n=>'Rs '+Math.round(num(n)).toLocaleString('en-US');
+const fmtK=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1000?Math.round(n/1000)+'K':String(Math.round(n));
 const WA='94778400303',BRAND='Vibe POS',BASE=50000;
 let L='si';try{L=localStorage.getItem('vp_lang')||'si'}catch(e){}
 const t=(si,en)=>L==='en'?en:si;
 
-/* ---------- catalog ---------- */
-const GROUPS=[['sales','🛒','විකුණුම් සහ Customers','Sales & Customers'],['stock','📦','Stock සහ Purchase','Stock & Purchase'],['rest','🍽️','Restaurant','Restaurant'],['staff','👥','Staff (HR)','Staff (HR)'],['fin','💵','Finance','Finance'],['owner','👔','Owner','Owner']];
+/* ---------- catalogue ---------- */
+const GROUPS=[['sales','🛒','විකුණුම් සහ පාරිභෝගිකයින්','Sales & Customers'],['stock','📦','තොග සහ මිලදී ගැනීම්','Stock & Purchasing'],['rest','🍽️','ආපනශාලා කළමනාකරණය','Restaurant'],['staff','👥','කාර්ය මණ්ඩල කළමනාකරණය','Staff Management'],['fin','💵','මූල්‍ය කළමනාකරණය','Finance'],['owner','👔','හිමිකරු සඳහා','For the Owner']];
 const FEAT=[
- ['barcode','sales','🏷️','Barcode System','Barcode System','Barcode label print කරලා scan කරලා ඉක්මනින් bill කරන්න','Print labels and scan to bill fast',10000],
- ['credit','sales','📒','ණය පොත','Customer Credit Book','Customer ලාගේ ණය, ගෙවීම් සහ balance ඉබේම','Track customer credit and payments',5000],
- ['loyalty','sales','🎁','Loyalty Points','Loyalty Points','ගැණුම් වලට points, නැවත එන customers වැඩි කරන්න','Reward repeat customers',8000],
- ['quote','sales','📄','Quotation / A4 Invoice','Quotation / A4 Invoice','Professional quotations සහ invoices','Professional quotes and invoices',5000],
- ['sms','sales','📩','SMS','SMS Alerts','Bill, offers, ණය මතක් කිරීම් SMS වලින්','Bills, offers and reminders by SMS',10000],
- ['wabill','sales','💬','WhatsApp Bills','WhatsApp Bills','Bill එක customer ගේ WhatsApp එකට','Send bills to WhatsApp',10000],
- ['supplier','stock','🚚','Supplier / GRN','Supplier / GRN','බඩු ගැනීම්, suppliers ලාට ගෙවීම්','Purchases and supplier payments',10000],
- ['expiry','stock','⏳','Expiry Date Tracking','Expiry Tracking','කල් ඉකුත් වෙන බඩු ගැන කලින් දැනගන්න','Know before items expire',8000],
- ['variant','stock','👕','Size / Color','Size / Color Variants','එකම item එකේ sizes සහ colors වෙන වෙනම stock','Separate stock per size and colour',8000],
- ['units','stock','⚖️','Units (kg, box, sq.ft)','Units (kg, box, sq.ft)','Box/pcs, kg, sq.ft වගේ units වලින් විකුණන්න','Sell by box, kg, sq.ft',5000],
- ['outlets','stock','🏪','Outlets / Distribution','Outlets / Distribution','Outlets වලට බඩු යවන එක සහ ඒවායේ විකුණුම්','Stock to outlets and their sales',20000],
- ['tables','rest','🪑','Table Management','Table Management','Table අනුව orders සහ bills','Orders and bills by table',10000],
- ['delivery','rest','🛵','Delivery Orders','Delivery Orders','Delivery orders, rider සහ ගාස්තු','Delivery orders and charges',8000],
- ['attend','staff','🕐','Attendance','Attendance','QR / Fingerprint වලින් පැමිණීම','QR / fingerprint attendance',15000],
- ['salary','staff','💰','Salary / Payroll','Salary / Payroll','පඩි, EPF/ETF, පඩි පත ඉබේම','Payroll with EPF/ETF and payslips',15000],
- ['commission','staff','🤝','Staff Commission','Staff Commission','විකුණුම් අනුව staff commission','Sales-based commission',5000],
- ['roles','staff','🔐','Users සහ Permissions','Users & Permissions','Cashier, Manager වගේ අයට වෙනම අවසර','Separate access for each role',5000],
- ['expense','fin','🧾','වියදම් සහ Cash Book','Expenses & Cash Book','දවසේ වියදම් සහ cash එක','Daily expenses and cash',5000],
- ['cheque','fin','🏦','Cheque Management','Cheque Management','ලැබෙන / දෙන cheques සහ දින','Incoming and outgoing cheques',5000],
- ['pl','fin','📈','Profit / Loss Accounts','Profit & Loss','ඇත්ත ලාභය සහ ගිණුම් reports','Real profit and account reports',10000],
- ['ownerapp','owner','📱','Owner App','Owner App','ඕනම තැනක ඉඳන් phone එකෙන් කඩේ බලන්න','See your shop from anywhere',15000],
- ['ai','owner','🤖','AI Assistant','AI Assistant','"අද ලාභය කීයද?" වගේ ප්‍රශ්න අහන්න','Ask questions about your business',15000]
+ ['barcode','sales','🏷️','Barcode පද්ධතිය','Barcode System','Barcode ලේබල් මුද්‍රණය කර, scan කිරීමෙන් ඉක්මනින් බිල්පත් සැකසීම','Print labels and bill quickly by scanning',5000],
+ ['credit','sales','📒','ණය ගිණුම් කළමනාකරණය','Customer Credit Accounts','පාරිභෝගික ණය, ගෙවීම් සහ ශේෂය ස්වයංක්‍රීයව','Customer credit, payments and balances',3000],
+ ['loyalty','sales','🎁','පාරිභෝගික ලෝයල්ටි ලකුණු','Loyalty Points','මිලදී ගැනීම් සඳහා ලකුණු ලබා දී නැවත පැමිණීම දිරිගැන්වීම','Reward and retain repeat customers',5000],
+ ['quote','sales','📄','මිල ගණන් සහ A4 ඉන්වොයිස්','Quotations & A4 Invoices','වෘත්තීය මිල ගණන් සහ ඉන්වොයිස් සැකසීම','Professional quotations and invoices',3000],
+ ['sms','sales','📩','SMS සේවාව','SMS Alerts','බිල්පත්, දීමනා සහ ණය මතක් කිරීම් SMS මගින්','Bills, offers and reminders by SMS',5000],
+ ['wabill','sales','💬','WhatsApp බිල්පත්','WhatsApp Bills','බිල්පත පාරිභෝගිකයාගේ WhatsApp වෙත','Bills sent to the customer\'s WhatsApp',5000],
+ ['supplier','stock','🚚','සැපයුම්කරු ගිණුම් සහ ගෙවීම්','Supplier Accounts & Payments','සැපයුම්කරුවන්ට ගෙවිය යුතු මුදල් සහ ගෙවීම් ඉතිහාසය','Supplier balances and payment history',3000],
+ ['expiry','stock','⏳','කල් ඉකුත් වීමේ දින පාලනය','Expiry Date Tracking','කල් ඉකුත් වීමට ආසන්න භාණ්ඩ පිළිබඳ පූර්ව දැනුම්දීම','Early alerts for expiring items',5000],
+ ['variant','stock','👕','ප්‍රමාණ සහ වර්ණ (Size / Color)','Size & Color Variants','එකම භාණ්ඩයේ ප්‍රමාණ සහ වර්ණ අනුව වෙන් වෙන්ව තොග','Separate stock by size and colour',5000],
+ ['units','stock','⚖️','මිනුම් ඒකක (kg, box, sq.ft)','Units of Measure','පෙට්ටි, කිලෝ, වර්ග අඩි වැනි ඒකක අනුව විකිණීම','Sell by box, kg, sq.ft',3000],
+ ['outlets','stock','🏪','අලෙවිසැල් සහ බෙදාහැරීම','Outlets & Distribution','අලෙවිසැල් වෙත තොග යැවීම සහ ඒවායේ විකුණුම්','Stock transfers and outlet sales',15000],
+ ['tables','rest','🪑','මේස කළමනාකරණය','Table Management','මේස අනුව ඇණවුම් සහ බිල්පත්','Orders and bills by table',5000],
+ ['delivery','rest','🛵','බෙදාහැරීමේ ඇණවුම්','Delivery Orders','බෙදාහැරීමේ ඇණවුම්, රයිඩර් සහ ගාස්තු','Delivery orders, riders and charges',5000],
+ ['attend','staff','🕐','පැමිණීම් වාර්තා','Attendance','QR / ඇඟිලි සලකුණු මගින් පැමිණීම සටහන් කිරීම','QR / fingerprint attendance',8000],
+ ['salary','staff','💰','වැටුප් පද්ධතිය','Payroll','වැටුප්, EPF/ETF සහ වැටුප් පත්‍රිකා ස්වයංක්‍රීයව','Salaries, EPF/ETF and payslips',10000],
+ ['commission','staff','🤝','කාර්ය මණ්ඩල කොමිස්','Staff Commission','විකුණුම් අනුව කොමිස් ගණනය','Sales-based commission',3000],
+ ['roles','staff','🔐','පරිශීලක අවසර පාලනය','Users & Permissions','Cashier, කළමනාකරු ආදීන්ට වෙන් වෙන් අවසර','Separate access for each role',3000],
+ ['expense','fin','🧾','වියදම් සහ මුදල් පොත','Expenses & Cash Book','දෛනික වියදම් සහ මුදල් ශේෂය','Daily expenses and cash balance',3000],
+ ['cheque','fin','🏦','චෙක්පත් කළමනාකරණය','Cheque Management','ලැබෙන සහ නිකුත් කරන චෙක්පත් සහ දිනයන්','Incoming and outgoing cheques',3000],
+ ['ownerapp','owner','📱','හිමිකරු ජංගම යෙදුම','Owner Mobile App','ඕනෑම ස්ථානයක සිට ජංගම දුරකථනයෙන් ව්‍යාපාරය නිරීක්ෂණය','Monitor your business from anywhere',10000],
+ ['ai','owner','🤖','AI සහායක','AI Assistant','"අද ලාභය කීයද?" වැනි ප්‍රශ්න අසා පිළිතුරු ලබා ගැනීම','Ask questions about your business',10000]
 ].map(f=>({id:f[0],g:f[1],ic:f[2],si:f[3],en:f[4],dsi:f[5],den:f[6],p:f[7]}));
 const FM=Object.fromEntries(FEAT.map(f=>[f.id,f]));
 const TYPES={
- clothing:{ic:'👕',si:'රෙදි කඩේ',en:'Clothing shop',pre:['barcode','variant','credit','loyalty','wabill'],hide:['tables','delivery','expiry','outlets']},
- restaurant:{ic:'🍽️',si:'Restaurant / Cafe',en:'Restaurant / Cafe',pre:['tables','delivery','attend'],hide:['variant','expiry','outlets','barcode','units','quote']},
- supermarket:{ic:'🛒',si:'Supermarket / Grocery',en:'Supermarket / Grocery',pre:['barcode','expiry','units','supplier','loyalty'],hide:['tables','delivery','variant']},
- tile:{ic:'🧱',si:'Tile / Hardware',en:'Tile / Hardware',pre:['quote','credit','cheque','units'],hide:['tables','delivery','expiry','variant']},
- factory:{ic:'🏭',si:'Factory / Bites',en:'Factory / Bites',pre:['outlets','attend','salary'],hide:['tables','variant']},
- pharmacy:{ic:'💊',si:'Pharmacy',en:'Pharmacy',pre:['barcode','expiry','supplier'],hide:['tables','delivery','variant','outlets']},
- other:{ic:'🏬',si:'වෙනත් ව්‍යාපාරයක්',en:'Other business',pre:[],hide:['tables','delivery']}
+ clothing:{ic:'👕',si:'ඇඳුම් වෙළඳසැල',en:'Clothing Store',pre:['barcode','variant','credit','loyalty','wabill'],hide:['tables','delivery','expiry','outlets']},
+ restaurant:{ic:'🍽️',si:'ආපනශාලාව / කැෆේ',en:'Restaurant / Café',pre:['tables','delivery','attend'],hide:['variant','expiry','outlets','barcode','units','quote']},
+ supermarket:{ic:'🛒',si:'සුපිරි වෙළඳසැල',en:'Supermarket / Grocery',pre:['barcode','expiry','units','supplier','loyalty'],hide:['tables','delivery','variant']},
+ tile:{ic:'🧱',si:'ටයිල් සහ දෘඪාංග',en:'Tiles & Hardware',pre:['quote','credit','cheque','units'],hide:['tables','delivery','expiry','variant']},
+ factory:{ic:'🏭',si:'කර්මාන්තශාලාව',en:'Factory',pre:['outlets','attend','salary'],hide:['tables','variant']},
+ pharmacy:{ic:'💊',si:'ඔසුසල',en:'Pharmacy',pre:['barcode','expiry','supplier'],hide:['tables','delivery','variant','outlets']},
+ other:{ic:'🏬',si:'වෙනත් ව්‍යාපාරයක්',en:'Other Business',pre:[],hide:['tables','delivery']}
 };
 const DISTRICTS=['කොළඹ','ගම්පහ','කළුතර','මහනුවර','මාතලේ','නුවරඑළිය','ගාල්ල','මාතර','හම්බන්තොට','යාපනය','කිලිනොච්චිය','මන්නාරම','වවුනියාව','මුලතිව්','මඩකලපුව','අම්පාර','ත්‍රිකුණාමලය','කුරුණෑගල','පුත්තලම','අනුරාධපුරය','පොළොන්නරුව','බදුල්ල','මොණරාගල','රත්නපුර','කෑගල්ල'];
-const PROBLEMS=[['stock','Stock ගැලපෙන්නේ නෑ','Stock never matches'],['credit','ණය හොයාගන්න අමාරුයි','Hard to track credit'],['slow','Billing slow','Billing is slow'],['report','ලාභය දන්නේ නෑ','Don\'t know real profit'],['theft','Cash අඩු වෙනවා','Cash goes missing'],['staff','Staff පාලනය අමාරුයි','Hard to manage staff']];
+const PROBLEMS=[['stock','තොග ගැලපීම් නොමැති වීම','Stock mismatches'],['credit','ණය ගිණුම් පවත්වාගැනීමේ අපහසුතාව','Difficulty tracking credit'],['slow','බිල්පත් සැකසීම ප්‍රමාද වීම','Slow billing'],['report','සැබෑ ලාභය නිවැරදිව දැනගත නොහැකි වීම','Real profit is unclear'],['theft','මුදල් අතුරුදහන් වීම','Cash discrepancies'],['staff','කාර්ය මණ්ඩල කළමනාකරණයේ අපහසුතාව','Hard to manage staff']];
+const METHODS=[['book','📓','පොත් මගින්','Books'],['excel','📊','Excel මගින්','Excel'],['system','💻','වෙනත් පද්ධතියක්','Another system'],['none','➖','කිසිදු ක්‍රමයක් නොමැත','None yet']];
+const STARTS=[['asap','හැකි ඉක්මනින්','As soon as possible'],['2w','සති 2ක් ඇතුළත','Within 2 weeks'],['1m','මාසයක් ඇතුළත','Within a month'],['later','පසුව තීරණය කරමි','Decide later']];
+const TIMES=[['morning','උදෑසන','Morning'],['noon','දහවල්','Afternoon'],['evening','සවස','Evening'],['any','ඕනෑම වේලාවක','Anytime']];
+const BASIC_SI=['🧾 බිල්පත් සැකසීම (POS)','📦 භාණ්ඩ, තොග සහ GRN','👔 හිමිකරු Dashboard','📈 ලාභ අලාභ වාර්තා','📊 දෛනික සහ මාසික වාර්තා','🖨️ බිල්පත් මුද්‍රණය','↩️ ආපසු භාර ගැනීම්','🏷️ වට්ටම්','🎓 ස්ථාපනය සහ පුහුණුව'];
+const BASIC_EN=['🧾 Billing (POS)','📦 Items, stock & GRN','👔 Owner dashboard','📈 Profit & loss reports','📊 Daily & monthly reports','🖨️ Bill printing','↩️ Returns','🏷️ Discounts','🎓 Installation & training'];
 
 /* ---------- state ---------- */
 const Q=new URLSearchParams(location.search);
-const blank=()=>({step:0,type:'',biz:{name:'',addr:'',district:'',branches:1,staff:''},c:{owner:'',phone:'',wa:'',sameWa:true,email:'',time:''},cur:{method:'',items:'',bills:'',problems:[]},feats:[],cashiers:1,data:false,hw:{pc:'',printer:'',scanner:'',cctv:''},plan:{start:'',pay:'',notes:'',heard:''},agree:false,ref:'',sent:false});
+const blank=()=>({step:0,type:'',biz:{name:'',addr:'',district:'',branches:1,staff:''},c:{owner:'',phone:'',wa:'',sameWa:true,email:'',time:''},cur:{method:'',items:'',bills:'',problems:[]},feats:[],cashiers:1,data:false,hw:{pc:'',printer:'',scanner:'',cctv:''},plan:{start:'',notes:''},agree:false,ref:'',sent:false});
 let S=blank();
-try{const v=JSON.parse(localStorage.getItem('vp_app')||'null');if(v&&!v.sent)S=Object.assign(blank(),v)}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('vp_app2')||'null');if(v&&!v.sent)S=Object.assign(blank(),v)}catch(e){}
 const qt=Q.get('t');if(qt&&TYPES[qt]&&!S.type){S.type=qt;S.feats=TYPES[qt].pre.slice()}
 const qn=Q.get('n');if(qn&&!S.c.owner)S.c.owner=qn.slice(0,60);
-function save(){try{localStorage.setItem('vp_app',JSON.stringify(S))}catch(e){}}
-const price=()=>BASE+S.feats.reduce((a,id)=>a+(FM[id]?FM[id].p:0),0)+(Math.max(1,S.cashiers)-1)*5000+(Math.max(1,num(S.biz.branches))-1)*25000+(S.data?5000:0);
+function save(){try{localStorage.setItem('vp_app2',JSON.stringify(S))}catch(e){}}
+const featSum=()=>S.feats.reduce((a,id)=>a+(FM[id]?FM[id].p:0),0);
+const discount=()=>S.feats.length>6?Math.round(featSum()*0.1):0;
+const extras=()=>(Math.max(1,S.cashiers)-1)*3000+(Math.max(1,num(S.biz.branches))-1)*20000+(S.data?5000:0);
+const price=()=>BASE+featSum()-discount()+extras();
 const yearly=()=>10000+(Math.max(1,num(S.biz.branches))-1)*5000;
 const typeName=k=>TYPES[k]?t(TYPES[k].si,TYPES[k].en):'';
 const visibleFeats=()=>FEAT.filter(f=>!(TYPES[S.type||'other'].hide||[]).includes(f.id));
-function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
-/* ---------- wizard views ---------- */
-const STEPS=[null,t('ඔබේ ව්‍යාපාරය','Your business'),t('සම්බන්ධ කරගන්න','Contact'),t('දැනට තියෙන ක්‍රමය','Current setup'),t('Features','Features'),'Hardware',t('කාලය සහ ගෙවීම','Timing & payment'),t('Review','Review')];
+/* ---------- wizard ---------- */
+const stepName=n=>[null,t('ව්‍යාපාරික තොරතුරු','Business details'),t('සම්බන්ධතා තොරතුරු','Contact details'),t('වත්මන් ක්‍රියාවලිය','Current process'),t('අවශ්‍ය පහසුකම්','Features'),t('දෘඪාංග','Hardware'),t('ආරම්භක කාලසීමාව','Timeline'),t('තහවුරු කිරීම','Review')][n];
 function top(){const n=S.step,p=n>=1&&n<=7?n/7*100:0;
-  return `<div class="top"><div class="brand"><div class="logo">V</div><div><b>${BRAND}</b><small>${t('ඔබේ ව්‍යාපාරයට Smart System එකක්','Smart systems for your business')}</small></div><div class="lang"><button class="${L==='si'?'on':''}" data-act="lang" data-v="si">සිං</button><button class="${L==='en'?'on':''}" data-act="lang" data-v="en">EN</button></div></div>${n>=1&&n<=7?`<div class="prog"><span>${t('පියවර','Step')} ${n}/7 · ${esc(STEPS[n])}</span><div class="pbar"><i style="width:${p}%"></i></div></div>`:''}</div>`}
+  return `<div class="top"><div class="brand"><div class="logo">V</div><div><b>${BRAND}</b><small>${t('ව්‍යාපාරික කළමනාකරණ පද්ධති','Business management systems')}</small></div><div class="lang"><button class="${L==='si'?'on':''}" data-act="lang" data-v="si">සිං</button><button class="${L==='en'?'on':''}" data-act="lang" data-v="en">EN</button></div></div>${n>=1&&n<=7?`<div class="prog"><span>${t('පියවර','Step')} ${n}/7 · ${esc(stepName(n))}</span><div class="pbar"><i style="width:${p}%"></i></div></div>`:''}</div>`}
 const field=(lab,html,req,err)=>`<label class="f">${esc(lab)}${req?' <em>*</em>':''}</label>${html}${err?`<div class="emsg">${esc(err)}</div>`:''}`;
 const inp=(path,v,o={})=>`<input data-b="${path}" value="${esc(v)}" ${o.type?`type="${o.type}"`:''} ${o.ph?`placeholder="${esc(o.ph)}"`:''} ${o.im?`inputmode="${o.im}"`:''} class="${o.err?'err':''}" autocomplete="${o.ac||'off'}">`;
-const selx=(path,v,opts,ph)=>`<select data-b="${path}"><option value="">${esc(ph||t('තෝරන්න...','Select...'))}</option>${opts.map(o=>{const [k,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`}).join('')}</select>`;
+const selx=(path,v,opts,ph)=>`<select data-b="${path}"><option value="">${esc(ph||t('තෝරන්න','Select'))}</option>${opts.map(o=>{const [k,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`}).join('')}</select>`;
 const choose=(path,v,opts)=>`<div class="chips">${opts.map(o=>`<button class="chip ${v===o[0]?'on':''}" data-act="pick" data-p="${path}" data-v="${esc(o[0])}">${esc(o[1])}</button>`).join('')}</div>`;
+const ctr=(k,ic,lab,v)=>`<div class="ctr"><div class="cb">${ic} ${esc(lab)}</div><div class="cb"><button data-act="cnt" data-k="${k}" data-d="-1" aria-label="${t('අඩු කරන්න','Decrease')}">−</button><output>${v}</output><button data-act="cnt" data-k="${k}" data-d="1" aria-label="${t('වැඩි කරන්න','Increase')}">+</button></div></div>`;
 let ERR={};
-function vWelcome(){const ty=S.type&&TYPES[S.type];
-  return `<div class="wrap anim"><div class="hero"><div class="logo">V</div><h1>${t('ඔබේ ව්‍යාපාරයට ගැලපෙන System එක','The right system for your business')}</h1><p>${t('ඔබට ඕනි features තෝරලා මිල බලන්න, system එක ඒ වෙලාවෙම try කරලා බලන්න, විනාඩි 3කින් apply කරන්න.','Pick your features, see the price, try the system live and apply in 3 minutes.')}</p>${ty?`<div class="pill">${ty.ic} ${esc(typeName(S.type))} ${t('සඳහා','edition')}</div>`:''}</div>
-  <div class="why"><div><span>🧩</span>${t('ඔබට ඕනි features විතරයි','Only what you need')}</div><div><span>🎮</span>${t('Apply කරන්න කලින් try කරන්න','Try before you apply')}</div><div><span>🤝</span>${t('Install සහ training අපෙන්','We install & train')}</div></div>
-  <div class="card"><h3 style="margin:0 0 8px">📋 ${t('Basic Package එකේ තියෙන දේවල්','Included in every package')}</h3><div class="note" style="font-size:14px;line-height:1.8">🧾 Billing (POS) · 📦 Items සහ Stock · 📊 ${t('දෛනික / මාසික Reports','Daily / monthly reports')} · 🖨️ Bill print · ↩️ Returns · 🏷️ Discounts · 🎓 Training</div></div>
-  <button class="btn big" data-act="next">${t('පටන් ගමු','Let\'s start')} →</button><p class="note" style="text-align:center;margin-top:10px">⏱️ ${t('විනාඩි 3ක වැඩක් · ඔබේ විස්තර ආරක්ෂිතයි','Takes 3 minutes · your details stay private')}</p></div>`}
-function v1(){const b=S.biz;return `<div class="wrap anim"><div class="card"><h2>🏪 ${t('ඔබේ ව්‍යාපාරය','Your business')}</h2><p class="lead">${t('ඔබේ ව්‍යාපාරය ගැන ටිකක් කියන්න','Tell us a little about your business')}</p>
-  ${field(t('ව්‍යාපාරයේ නම','Business name'),inp('biz.name',b.name,{ph:t('උදා: සරසවි Fashion','e.g. Sarasavi Fashion'),err:ERR.name}),1,ERR.name)}
+function vWelcome(){
+  return `<div class="wrap anim"><div class="hero"><div class="logo">V</div><h1>${t('ඔබේ ව්‍යාපාරයට ගැලපෙන පද්ධතිය','The right system for your business')}</h1><p>${t('ඔබට අවශ්‍ය පහසුකම් තෝරා මිල බලන්න, පද්ධතිය එවෙලේම අත්හදා බලන්න, මිනිත්තු 3කින් අයදුම් කරන්න.','Choose your features, see the price, try the system and apply in 3 minutes.')}</p></div>
+  <div class="why"><div><span>🧩</span>${t('අවශ්‍ය පහසුකම් පමණක්','Only what you need')}</div><div><span>📱</span>${t('අයදුම් කිරීමට පෙර අත්හදා බලන්න','Try before you apply')}</div><div><span>🤝</span>${t('ස්ථාපනය සහ පුහුණුව','Installation & training')}</div></div>
+  <div class="card"><h3 style="margin:0 0 8px">📋 ${t('මූලික පැකේජයට ඇතුළත් වන්නේ','Included in the Basic Package')}</h3><div class="note" style="font-size:14px;line-height:1.9">${(L==='en'?BASIC_EN:BASIC_SI).join('<br>')}</div></div>
+  <button class="btn big" data-act="next">${t('අයදුම්පත ආරම්භ කරන්න','Start application')} →</button><p class="note" style="text-align:center;margin-top:10px">⏱️ ${t('මිනිත්තු 3ක කාලයක් · ඔබේ තොරතුරු රහසිගතව තබා ගනු ලැබේ','About 3 minutes · your details are kept confidential')}</p></div>`}
+function v1(){const b=S.biz;return `<div class="wrap anim"><div class="card"><h2>🏪 ${t('ව්‍යාපාරික තොරතුරු','Business details')}</h2><p class="lead">${t('ඔබේ ව්‍යාපාරය පිළිබඳ මූලික තොරතුරු ලබා දෙන්න','Tell us about your business')}</p>
+  ${field(t('ව්‍යාපාරයේ නම','Business name'),inp('biz.name',b.name,{ph:t('උදා: සරසවි ෆැෂන්','e.g. Sarasavi Fashion'),err:ERR.name}),1,ERR.name)}
   ${field(t('ව්‍යාපාර වර්ගය','Business type'),`<div class="grid2">${Object.entries(TYPES).map(([k,v])=>`<button class="opt ${S.type===k?'on':''}" data-act="type" data-v="${k}"><span class="oi">${v.ic}</span><span><b>${esc(t(v.si,v.en))}</b></span></button>`).join('')}</div>`,1,ERR.type)}
   ${field(t('ලිපිනය','Address'),inp('biz.addr',b.addr,{ph:t('නගරය / ලිපිනය','Town / address')}))}
   ${field(t('දිස්ත්‍රික්කය','District'),selx('biz.district',b.district,DISTRICTS))}
-  <label class="f">${t('Branches ගණන','Number of branches')}</label><div class="ctr"><div class="cb">🏬 ${t('Branches','Branches')}</div><div class="cb"><button data-act="cnt" data-k="branches" data-d="-1" aria-label="minus">−</button><output>${num(b.branches)||1}</output><button data-act="cnt" data-k="branches" data-d="1" aria-label="plus">+</button></div></div>
-  ${field(t('සේවකයන් ගණන','Number of staff'),selx('biz.staff',b.staff,['1-2','3-5','6-10','11-25','25+']))}</div></div>`}
-function v2(){const c=S.c;return `<div class="wrap anim"><div class="card"><h2>📞 ${t('සම්බන්ධ කරගන්න','How can we reach you?')}</h2><p class="lead">${t('අපි ඔබව අමතන්නේ මේ විස්තර වලින්','We\'ll contact you using these details')}</p>
-  ${field(t('අයිතිකරුගේ නම','Owner\'s name'),inp('c.owner',c.owner,{ph:t('ඔබේ නම','Your name'),err:ERR.owner,ac:'name'}),1,ERR.owner)}
+  <label class="f">${t('ශාඛා ගණන','Number of branches')}</label>${ctr('branches','🏬',t('ශාඛා','Branches'),num(b.branches)||1)}
+  ${field(t('සේවක සංඛ්‍යාව','Number of staff'),selx('biz.staff',b.staff,['1-2','3-5','6-10','11-25','25+']))}</div></div>`}
+function v2(){const c=S.c;return `<div class="wrap anim"><div class="card"><h2>📞 ${t('සම්බන්ධතා තොරතුරු','Contact details')}</h2><p class="lead">${t('අපගේ නියෝජිතයෙකු මෙම තොරතුරු මගින් ඔබව සම්බන්ධ කර ගනු ඇත','Our team will contact you using these details')}</p>
+  ${field(t('හිමිකරුගේ නම','Owner\'s name'),inp('c.owner',c.owner,{ph:t('ඔබේ නම','Your name'),err:ERR.owner,ac:'name'}),1,ERR.owner)}
   ${field(t('දුරකථන අංකය','Phone number'),inp('c.phone',c.phone,{type:'tel',im:'tel',ph:'07X XXX XXXX',err:ERR.phone,ac:'tel'}),1,ERR.phone)}
-  <label class="agree"><input type="checkbox" data-b="c.sameWa" ${c.sameWa?'checked':''}> ${t('WhatsApp අංකයත් මේකමයි','Same number for WhatsApp')}</label>
-  ${c.sameWa?'':field('WhatsApp',inp('c.wa',c.wa,{type:'tel',im:'tel',ph:'07X XXX XXXX'}))}
-  ${field(t('Email (අවශ්‍ය නම්)','Email (optional)'),inp('c.email',c.email,{type:'email',ph:'name@email.com',ac:'email'}))}
-  ${field(t('කතා කරන්න ලේසි වෙලාව','Best time to call'),choose('c.time',c.time,[['morning',t('උදේ','Morning')],['noon',t('දවල්','Afternoon')],['evening',t('හවස','Evening')],['any',t('ඕනම වෙලාවක','Anytime')]]))}</div></div>`}
-function v3(){const c=S.cur;return `<div class="wrap anim"><div class="card"><h2>📒 ${t('දැනට තියෙන ක්‍රමය','How do you work today?')}</h2><p class="lead">${t('ඔබට හරියටම ගැලපෙන system එක හදන්න මේක උදව් වෙනවා','This helps us fit the system to you')}</p>
-  ${field(t('දැනට bills / stock තියාගන්නේ','Today you keep records in'),`<div class="grid2">${[['book','📓',t('පොත් වල','Books')],['excel','📊','Excel'],['system','💻',t('වෙනත් system එකක','Another system')],['none','🤷',t('කිසිවක් නෑ','Nothing yet')]].map(o=>`<button class="opt ${c.method===o[0]?'on':''}" data-act="pick" data-p="cur.method" data-v="${o[0]}"><span class="oi">${o[1]}</span><b>${esc(o[2])}</b></button>`).join('')}</div>`)}
-  ${field(t('Items / භාණ්ඩ ගණන (ආසන්න)','Number of items (approx.)'),choose('cur.items',c.items,[['<100','100ට අඩු'],['100-500','100 – 500'],['500-2000','500 – 2,000'],['2000+','2,000+']]))}
-  ${field(t('දවසකට bills ගණන','Bills per day'),choose('cur.bills',c.bills,[['<30','30ට අඩු'],['30-100','30 – 100'],['100-300','100 – 300'],['300+','300+']]))}
-  ${field(t('දැනට මුහුණ දෙන ප්‍රශ්න (තෝරන්න)','Problems you face today'),`<div class="chips">${PROBLEMS.map(p=>`<button class="chip ${c.problems.includes(p[0])?'on':''}" data-act="prob" data-v="${p[0]}">${esc(t(p[1],p[2]))}</button>`).join('')}</div>`)}</div></div>`}
+  <label class="agree"><input type="checkbox" data-b="c.sameWa" ${c.sameWa?'checked':''}> ${t('WhatsApp අංකය ද මෙයම වේ','Same number for WhatsApp')}</label>
+  ${c.sameWa?'':field(t('WhatsApp අංකය','WhatsApp number'),inp('c.wa',c.wa,{type:'tel',im:'tel',ph:'07X XXX XXXX'}))}
+  ${field(t('විද්‍යුත් තැපෑල (අත්‍යවශ්‍ය නොවේ)','Email (optional)'),inp('c.email',c.email,{type:'email',ph:'name@email.com',ac:'email'}))}
+  ${field(t('ඇමතීමට වඩාත් සුදුසු වේලාව','Best time to call'),choose('c.time',c.time,TIMES.map(x=>[x[0],t(x[1],x[2])])))}</div></div>`}
+function v3(){const c=S.cur;return `<div class="wrap anim"><div class="card"><h2>📒 ${t('වත්මන් ක්‍රියාවලිය','Current process')}</h2><p class="lead">${t('ඔබේ ව්‍යාපාරයට වඩාත් ගැලපෙන පද්ධතිය සැකසීමට මෙම තොරතුරු උපකාරී වේ','This helps us tailor the system to you')}</p>
+  ${field(t('දැනට වාර්තා පවත්වාගෙන යන්නේ','Records are currently kept in'),`<div class="grid2">${METHODS.map(o=>`<button class="opt ${c.method===o[0]?'on':''}" data-act="pick" data-p="cur.method" data-v="${o[0]}"><span class="oi">${o[1]}</span><b>${esc(t(o[2],o[3]))}</b></button>`).join('')}</div>`)}
+  ${field(t('භාණ්ඩ ප්‍රමාණය (ආසන්න වශයෙන්)','Number of items (approx.)'),choose('cur.items',c.items,[['<100',t('100ට අඩු','Under 100')],['100-500','100 – 500'],['500-2000','500 – 2,000'],['2000+','2,000+']]))}
+  ${field(t('දිනකට බිල්පත් ප්‍රමාණය','Bills per day'),choose('cur.bills',c.bills,[['<30',t('30ට අඩු','Under 30')],['30-100','30 – 100'],['100-300','100 – 300'],['300+','300+']]))}
+  ${field(t('දැනට මුහුණ දෙන ගැටලු','Current challenges'),`<div class="chips">${PROBLEMS.map(p=>`<button class="chip ${c.problems.includes(p[0])?'on':''}" data-act="prob" data-v="${p[0]}">${esc(t(p[1],p[2]))}</button>`).join('')}</div>`)}</div></div>`}
+function priceBar(){const d=discount(),n=S.feats.length,need=7-n;
+  return `<div class="pricebar"><div class="in"><div><small>${t('ඇස්තමේන්තුගත මුළු මුදල','Estimated total')}</small><b id="ptot">${fmt(price())}</b>${d?`<div class="disc">🎉 ${t('පැකේජ වට්ටම','Package discount')} ${fmt(d)}</div>`:need>0&&need<=2?`<div class="hint">💡 ${t(`තවත් පහසුකම් ${need}ක් තෝරා 10% වට්ටමක් ලබා ගන්න`,`Add ${need} more for a 10% discount`)}</div>`:''}</div><button class="btn" data-act="demo">📱 ${t('Demo බලන්න','View demo')}</button></div></div>`}
 function v4(){const V=visibleFeats(),pre=(TYPES[S.type||'other'].pre||[]);
-  return `<div class="wrap anim"><div class="card"><h2>🧩 ${t('ඔබට අවශ්‍ය Features','Choose your features')}</h2><p class="lead">${t('Basic package එකට අමතරව ඔබට ඕනි features tick කරන්න. ⭐ ලකුණු ඒවා ඔබේ ව්‍යාපාරයට නිර්දේශිතයි.','Tick what you need on top of the basic package. ⭐ marks are recommended for you.')}</p>
-  <div class="opt on" style="cursor:default"><span class="oi">🧾</span><span><b>Basic Package</b><small>Billing · Stock · Reports · Bill print · Training</small></span><span class="ck">✓</span></div>
+  return `<div class="wrap anim"><div class="card"><h2>🧩 ${t('අවශ්‍ය පහසුකම්','Choose your features')}</h2><p class="lead">${t('මූලික පැකේජයට අමතරව ඔබට අවශ්‍ය පහසුකම් තෝරන්න. ⭐ සලකුණු කළ පහසුකම් ඔබේ ව්‍යාපාරයට නිර්දේශිතයි. පහසුකම් 6කට වඩා තෝරන විට 10% පැකේජ වට්ටමක් හිමි වේ.','Add features to the Basic Package. ⭐ marks are recommended for you. Choose more than 6 for a 10% package discount.')}</p>
+  <div class="opt on" style="cursor:default"><span class="oi">🧾</span><span><b>${t('මූලික පැකේජය','Basic Package')}</b><small>${t('බිල්පත් · තොග සහ GRN · හිමිකරු Dashboard · ලාභ අලාභ වාර්තා · පුහුණුව','Billing · Stock & GRN · Owner dashboard · P&L reports · Training')}</small></span><span class="ck">✓</span></div>
   ${GROUPS.map(g=>{const fs=V.filter(f=>f.g===g[0]);if(!fs.length)return '';return `<div class="gh"><span>${g[1]}</span>${esc(t(g[2],g[3]))}</div><div style="display:grid;gap:10px">${fs.map(f=>`<button class="opt ${S.feats.includes(f.id)?'on':''}" data-act="feat" data-v="${f.id}">${pre.includes(f.id)?`<span class="rec">⭐ ${t('නිර්දේශිත','Recommended')}</span>`:''}<span class="oi">${f.ic}</span><span><b>${esc(t(f.si,f.en))}</b><small>${esc(t(f.dsi,f.den))}</small></span><span class="ck">${S.feats.includes(f.id)?'✓':''}</span></button>`).join('')}</div>`}).join('')}
-  <div class="gh"><span>➕</span>${t('අමතර','Extras')}</div>
-  <div class="ctr"><div class="cb">🖥️ ${t('Cashier counters','Cashier counters')}</div><div class="cb"><button data-act="cnt" data-k="cashiers" data-d="-1" aria-label="minus">−</button><output>${S.cashiers}</output><button data-act="cnt" data-k="cashiers" data-d="1" aria-label="plus">+</button></div></div>
-  <div class="ctr"><div class="cb">🏬 Branches</div><div class="cb"><button data-act="cnt" data-k="branches" data-d="-1" aria-label="minus">−</button><output>${num(S.biz.branches)||1}</output><button data-act="cnt" data-k="branches" data-d="1" aria-label="plus">+</button></div></div>
-  <button class="opt ${S.data?'on':''}" style="margin-top:10px;width:100%" data-act="data"><span class="oi">📥</span><span><b>${t('දැනට තියෙන items අපි දාලා දෙනවා','We enter your existing items')}</b><small>${t('ඔබේ items list එක system එකට','Your item list loaded into the system')}</small></span><span class="ck">${S.data?'✓':''}</span></button>
-  </div><div style="height:70px"></div></div>
-  <div class="pricebar"><div class="in"><div><small>${t('ඇස්තමේන්තු මුළු මිල','Estimated total')}</small><b id="ptot">${fmt(price())}</b></div><button class="btn" data-act="demo">🎮 ${t('Try කරන්න','Try it')}</button></div></div>`}
-function v5(){const h=S.hw,yn=p=>choose(p,h[p.split('.')[1]],[['yes',t('ඔව්','Yes')],['no',t('නෑ','No')]]);
-  return `<div class="wrap anim"><div class="card"><h2>🖥️ Hardware</h2><p class="lead">${t('ඔබ ළඟ දැනට තියෙන උපකරණ','Equipment you already have')}</p>
-  ${field(t('Computer / Laptop එකක් තියෙනවද?','Do you have a computer?'),yn('hw.pc'))}
-  ${field(t('Bill printer එකක් තියෙනවද?','Do you have a bill printer?'),yn('hw.printer'))}
-  ${S.feats.includes('barcode')?field(t('Barcode scanner එකක් තියෙනවද?','Do you have a barcode scanner?'),yn('hw.scanner')):''}
-  ${field(t('CCTV / Hardware quotation එකක් ඕනිද?','Need a CCTV / hardware quotation?'),choose('hw.cctv',h.cctv,[['yes',t('ඔව්, ඕනි','Yes please')],['no',t('එපා','No')]]))}
-  <p class="note" style="margin-top:12px">💡 ${t('Computer, printer, scanner, CCTV ඕනි නම් හොඳම මිලට අපිම ලබා දෙනවා.','We can supply computers, printers, scanners and CCTV at the best price.')}</p></div></div>`}
-function v6(){const p=S.plan;return `<div class="wrap anim"><div class="card"><h2>📅 ${t('කාලය සහ ගෙවීම','Timing & payment')}</h2>
-  ${field(t('System එක පටන් ගන්න කැමති','When do you want to start?'),choose('plan.start',p.start,[['asap',t('හැකි ඉක්මනින්','As soon as possible')],['2w',t('සති 2ක් ඇතුළත','Within 2 weeks')],['1m',t('මාසයක් ඇතුළත','Within a month')],['later',t('පස්සේ','Later')]]))}
-  ${field(t('ගෙවීමේ ක්‍රමය','Payment preference'),choose('plan.pay',p.pay,[['full',t('එකවර','One payment')],['2',t('වාරික 2කට','2 installments')],['3',t('වාරික 3කට','3 installments')]]))}
-  ${field(t('අමතර විස්තර / ඉල්ලීම්','Anything else?'),`<textarea data-b="plan.notes" placeholder="${esc(t('ඔබට විශේෂයෙන් ඕනි දේවල් ලියන්න','Tell us anything special you need'))}">${esc(p.notes)}</textarea>`)}
-  ${field(t('අප ගැන දැනගත්තේ කොහොමද?','How did you hear about us?'),selx('plan.heard',p.heard,[['facebook','Facebook'],['friend',t('යාළුවෙක්','A friend')],['partner',t('CCTV / Partner','CCTV / Partner')],['whatsapp','WhatsApp'],['other',t('වෙනත්','Other')]]))}</div></div>`}
-const lbl=(o,v)=>{const x=o.find(a=>a[0]===v);return x?x[1]:'-'};
-function v7(){const b=S.biz,c=S.c,fl=S.feats.map(id=>FM[id]&&t(FM[id].si,FM[id].en)).filter(Boolean);
-  const sec=(st,title,rows)=>`<div class="card"><button class="edit" data-act="go" data-v="${st}">✏️ ${t('වෙනස් කරන්න','Edit')}</button><h3 style="margin:0 0 8px">${title}</h3>${rows.map(r=>`<div class="sum"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1]||'-')}</div></div>`).join('')}</div>`;
-  return `<div class="wrap anim"><div class="card"><h2>✅ ${t('අවසන් වරට බලන්න','Final check')}</h2><p class="lead" style="margin:0">${t('හැම දෙයක්ම හරි නම් පහළින් යවන්න','If everything looks right, send it below')}</p></div>
-  ${sec(1,'🏪 '+t('ව්‍යාපාරය','Business'),[[t('නම','Name'),b.name],[t('වර්ගය','Type'),typeName(S.type)],[t('ස්ථානය','Location'),[b.addr,b.district].filter(Boolean).join(', ')],['Branches',String(num(b.branches)||1)]])}
-  ${sec(2,'📞 '+t('සම්බන්ධතා','Contact'),[[t('අයිතිකරු','Owner'),c.owner],[t('දුරකථනය','Phone'),c.phone],['WhatsApp',c.sameWa?c.phone:c.wa]])}
-  ${sec(4,'🧩 Features',[['Basic Package','✓'],[t('අමතර features','Extra features'),fl.join(', ')||t('නෑ','None')],['Cashiers',String(S.cashiers)]])}
-  <div class="total"><div class="note">${t('ඇස්තමේන්තු මුළු මිල','Estimated total')}</div><b>${fmt(price())}</b><div class="note">+ ${t('අවුරුදු ගාස්තුව','Yearly fee')} ${fmt(yearly())} · ${t('අවසන් මිල ඔබේ අවශ්‍යතා කතා කරලා තීරණය කරනවා','Final price confirmed after we talk')}</div></div>
-  <label class="agree"><input type="checkbox" data-b="agree" ${S.agree?'checked':''}> ${t('දාපු විස්තර නිවැරදියි. Vibe POS කණ්ඩායමට මාව සම්බන්ධ කරගන්න අවසර දෙනවා.','My details are correct and Vibe POS may contact me.')}</label>
+  <div class="gh"><span>➕</span>${t('අමතර අවශ්‍යතා','Additional requirements')}</div>
+  ${ctr('cashiers','🖥️',t('Cashier කවුන්ටර ගණන','Cashier counters'),S.cashiers)}
+  ${ctr('branches','🏬',t('ශාඛා ගණන','Branches'),num(S.biz.branches)||1)}
+  <button class="opt ${S.data?'on':''}" style="margin-top:10px;width:100%" data-act="data"><span class="oi">📥</span><span><b>${t('පවතින භාණ්ඩ ලැයිස්තුව පද්ධතියට ඇතුළත් කිරීම','We load your existing item list')}</b><small>${t('ඔබේ භාණ්ඩ ලැයිස්තුව අප විසින් පද්ධතියට ඇතුළත් කරනු ලැබේ','We enter your item list into the system')}</small></span><span class="ck">${S.data?'✓':''}</span></button>
+  </div><div style="height:80px"></div></div>${priceBar()}`}
+function v5(){const h=S.hw,yn=p=>choose(p,h[p.split('.')[1]],[['yes',t('ඔව්','Yes')],['no',t('නැත','No')]]);
+  return `<div class="wrap anim"><div class="card"><h2>🖥️ ${t('දෘඪාංග','Hardware')}</h2><p class="lead">${t('ඔබ සතුව දැනට පවතින උපකරණ','Equipment you already have')}</p>
+  ${field(t('පරිගණකයක් හෝ ලැප්ටොප් එකක් තිබේද?','Do you have a computer or laptop?'),yn('hw.pc'))}
+  ${field(t('බිල්පත් මුද්‍රණ යන්ත්‍රයක් තිබේද?','Do you have a bill printer?'),yn('hw.printer'))}
+  ${S.feats.includes('barcode')?field(t('Barcode scanner එකක් තිබේද?','Do you have a barcode scanner?'),yn('hw.scanner')):''}
+  ${field(t('CCTV හෝ දෘඪාංග සඳහා මිල ගණන් අවශ්‍යද?','Would you like a CCTV / hardware quotation?'),choose('hw.cctv',h.cctv,[['yes',t('ඔව්, අවශ්‍යයි','Yes please')],['no',t('අවශ්‍ය නැත','No')]]))}
+  <p class="note" style="margin-top:12px">💡 ${t('පරිගණක, මුද්‍රණ යන්ත්‍ර, Barcode scanner සහ CCTV පද්ධති තරඟකාරී මිලට අප වෙතින් ලබා ගත හැක.','We can supply computers, printers, scanners and CCTV at competitive prices.')}</p></div></div>`}
+function v6(){const p=S.plan;return `<div class="wrap anim"><div class="card"><h2>📅 ${t('ආරම්භක කාලසීමාව','Timeline')}</h2>
+  ${field(t('පද්ධතිය භාවිතය ආරම්භ කිරීමට අපේක්ෂිත කාලය','When would you like to start?'),choose('plan.start',p.start,STARTS.map(x=>[x[0],t(x[1],x[2])])))}
+  ${field(t('අමතර තොරතුරු හෝ විශේෂ අවශ්‍යතා','Additional notes or special requirements'),`<textarea data-b="plan.notes" placeholder="${esc(t('ඔබේ විශේෂ අවශ්‍යතා මෙහි සඳහන් කරන්න','Describe any special requirements'))}">${esc(p.notes)}</textarea>`)}</div></div>`}
+function v7(){const b=S.biz,c=S.c,fl=S.feats.map(id=>FM[id]&&t(FM[id].si,FM[id].en)).filter(Boolean),d=discount();
+  const sec=(st,title,rows)=>`<div class="card"><button class="edit" data-act="go" data-v="${st}">✏️ ${t('සංස්කරණය','Edit')}</button><h3 style="margin:0 0 8px">${title}</h3>${rows.map(r=>`<div class="sum"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1]||'-')}</div></div>`).join('')}</div>`;
+  return `<div class="wrap anim"><div class="card"><h2>✅ ${t('අයදුම්පත තහවුරු කිරීම','Review your application')}</h2><p class="lead" style="margin:0">${t('සියලු තොරතුරු නිවැරදි නම් පහතින් අයදුම්පත යොමු කරන්න','If everything is correct, submit below')}</p></div>
+  ${sec(1,'🏪 '+t('ව්‍යාපාරය','Business'),[[t('නම','Name'),b.name],[t('වර්ගය','Type'),typeName(S.type)],[t('ස්ථානය','Location'),[b.addr,b.district].filter(Boolean).join(', ')],[t('ශාඛා','Branches'),String(num(b.branches)||1)]])}
+  ${sec(2,'📞 '+t('සම්බන්ධතා','Contact'),[[t('හිමිකරු','Owner'),c.owner],[t('දුරකථනය','Phone'),c.phone],['WhatsApp',c.sameWa?c.phone:c.wa]])}
+  ${sec(4,'🧩 '+t('පහසුකම්','Features'),[[t('මූලික පැකේජය','Basic Package'),'✓'],[t('අමතර පහසුකම්','Additional features'),fl.join(', ')||t('නැත','None')],[t('Cashier කවුන්ටර','Cashier counters'),String(S.cashiers)]])}
+  <div class="total"><div class="note">${t('ඇස්තමේන්තුගත මුළු මුදල','Estimated total')}</div><b>${fmt(price())}</b>${d?`<div class="note" style="color:#16a34a;font-weight:700">🎉 ${t('පැකේජ වට්ටම','Package discount')} ${fmt(d)} ${t('ඇතුළත්','included')}</div>`:''}<div class="note">+ ${t('වාර්ෂික නඩත්තු සහ සහාය ගාස්තුව','Annual maintenance & support')} ${fmt(yearly())}</div><div class="note" style="margin-top:6px">${t('අවසාන මිල ගණන් ඔබේ අවශ්‍යතා සාකච්ඡා කිරීමෙන් පසු තහවුරු කරනු ලැබේ.','The final price is confirmed after discussing your needs.')}</div></div>
+  <label class="agree"><input type="checkbox" data-b="agree" ${S.agree?'checked':''}> ${t('ඉහත තොරතුරු නිවැරදි බවත්, Vibe POS ආයතනයට මා සම්බන්ධ කර ගැනීමට අවසර දෙන බවත් තහවුරු කරමි.','I confirm these details are correct and agree to be contacted by Vibe POS.')}</label>
   ${ERR.agree?`<div class="emsg" style="margin-top:-8px;margin-bottom:10px">${esc(ERR.agree)}</div>`:''}
-  <button class="btn wa big" data-act="submit">💬 ${t('WhatsApp එකෙන් Application එක යවන්න','Send application on WhatsApp')}</button>
-  <p class="note" style="text-align:center;margin-top:10px">${t('WhatsApp open වුණාම Send ඔබන්න','When WhatsApp opens, tap Send')}</p></div>`}
-function v8(){return `<div class="wrap anim"><div class="hero"><div class="logo">✓</div><h1>${t('ස්තූතියි!','Thank you!')} 🎉</h1><p>${t('ඔබේ application එක ලැබුණා. පැය 24ක් ඇතුළත අපි ඔබව අමතනවා.','We got your application and will call you within 24 hours.')}</p><div class="pill">${t('Reference අංකය','Reference')}: <b>${esc(S.ref)}</b></div></div>
-  <div class="card"><h3 style="margin:0 0 8px">📌 ${t('ඊළඟට වෙන්නේ','What happens next')}</h3><div class="note" style="font-size:14px;line-height:1.9">1️⃣ ${t('අපි ඔබව අමතලා අවශ්‍යතා කතා කරනවා','We call you to talk through your needs')}<br>2️⃣ ${t('අවසන් මිල සහ quotation එක','Final price and quotation')}<br>3️⃣ ${t('System එක install කරලා training','Installation and training')}</div></div>
-  <button class="btn ghost big" data-act="demo">🎮 ${t('Demo එක ආයේ බලන්න','Open the demo again')}</button>
-  <p class="note" style="text-align:center;margin-top:12px">WhatsApp: 077 840 0303</p></div>`}
+  <button class="btn wa big" data-act="submit">💬 ${t('WhatsApp මගින් අයදුම්පත යොමු කරන්න','Submit via WhatsApp')}</button>
+  <p class="note" style="text-align:center;margin-top:10px">${t('WhatsApp විවෘත වූ පසු "Send" ඔබන්න','Tap "Send" when WhatsApp opens')}</p></div>`}
+function v8(){return `<div class="wrap anim"><div class="hero"><div class="logo">✓</div><h1>${t('ඔබට ස්තූතියි!','Thank you!')}</h1><p>${t('ඔබේ අයදුම්පත ලැබුණි. පැය 24ක් ඇතුළත අපගේ නියෝජිතයෙකු ඔබව සම්බන්ධ කර ගනු ඇත.','We have received your application. Our team will contact you within 24 hours.')}</p><div class="pill">${t('යොමු අංකය','Reference')}: <b>${esc(S.ref)}</b></div></div>
+  <div class="card"><h3 style="margin:0 0 8px">📌 ${t('ඊළඟ පියවර','Next steps')}</h3><div class="note" style="font-size:14px;line-height:1.9">1️⃣ ${t('ඔබේ අවශ්‍යතා පිළිබඳ සාකච්ඡාව','A call to discuss your needs')}<br>2️⃣ ${t('අවසාන මිල ගණන් සහ ගිවිසුම','Final quotation and agreement')}<br>3️⃣ ${t('පද්ධතිය ස්ථාපනය සහ පුහුණුව','Installation and training')}</div></div>
+  <button class="btn ghost big" data-act="demo">📱 ${t('Demo නැවත බලන්න','View the demo again')}</button>
+  <p class="note" style="text-align:center;margin-top:12px">${t('විමසීම්','Enquiries')}: 077 840 0303</p></div>`}
 
-/* ---------- render ---------- */
 const VIEWS=[vWelcome,v1,v2,v3,v4,v5,v6,v7,v8];let LAST=-1;
 function render(){document.documentElement.lang=L;const n=S.step;
-  const nav=n>=1&&n<=6?`<div class="nav"><div class="in"><button class="btn ghost" data-act="back">← ${t('ආපසු','Back')}</button><button class="btn" data-act="next">${n===6?t('Review කරන්න','Review'):t('ඊළඟ','Next')} →</button></div></div>`:n===7?`<div class="nav"><div class="in"><button class="btn ghost" data-act="back" style="flex:1">← ${t('ආපසු','Back')}</button></div></div>`:'';
+  const nav=n>=1&&n<=6?`<div class="nav"><div class="in"><button class="btn ghost" data-act="back">← ${t('ආපසු','Back')}</button><button class="btn" data-act="next">${n===6?t('තහවුරු කිරීමට','Review'):t('ඊළඟ','Next')} →</button></div></div>`:n===7?`<div class="nav"><div class="in"><button class="btn ghost" data-act="back" style="flex:1">← ${t('ආපසු','Back')}</button></div></div>`:'';
   $('#app').innerHTML=`<div class="shell">${top()}${VIEWS[n]()}</div>${nav}`;
   if(n!==LAST){scrollTo(0,0);LAST=n}}
 function setPath(p,v){const k=p.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
 function validate(n){ERR={};
-  if(n===1){if(!S.biz.name.trim())ERR.name=t('ව්‍යාපාරයේ නම දාන්න','Enter your business name');if(!S.type)ERR.type=t('ව්‍යාපාර වර්ගය තෝරන්න','Choose a business type')}
-  if(n===2){if(!S.c.owner.trim())ERR.owner=t('නම දාන්න','Enter your name');const d=S.c.phone.replace(/\D/g,'');if(d.length<9)ERR.phone=t('නිවැරදි දුරකථන අංකයක් දාන්න','Enter a valid phone number')}
-  if(n===7&&!S.agree)ERR.agree=t('කරුණාකර tick කරන්න','Please tick to confirm');
+  if(n===1){if(!S.biz.name.trim())ERR.name=t('ව්‍යාපාරයේ නම ඇතුළත් කරන්න','Enter your business name');if(!S.type)ERR.type=t('ව්‍යාපාර වර්ගය තෝරන්න','Choose a business type')}
+  if(n===2){if(!S.c.owner.trim())ERR.owner=t('නම ඇතුළත් කරන්න','Enter your name');if(S.c.phone.replace(/\D/g,'').length<9)ERR.phone=t('නිවැරදි දුරකථන අංකයක් ඇතුළත් කරන්න','Enter a valid phone number')}
+  if(n===7&&!S.agree)ERR.agree=t('කරුණාකර තහවුරු කිරීමේ කොටුව සලකුණු කරන්න','Please tick to confirm');
   return !Object.keys(ERR).length}
 let lastP=0;
 function bumpPrice(){const el=$('#ptot'),to=price(),from=lastP||to;lastP=to;if(!el)return;if(from===to){el.textContent=fmt(to);return}
   const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/450),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
-function b64(s){return btoa(unescape(encodeURIComponent(s)))}
-function buildMsg(){const b=S.biz,c=S.c,wa=c.sameWa?c.phone:c.wa,fl=S.feats.map(id=>FM[id]&&FM[id].si).filter(Boolean);
-  const pr=PROBLEMS.filter(p=>S.cur.problems.includes(p[0])).map(p=>p[1]);
-  const meth={book:'පොත්',excel:'Excel',system:'වෙනත් system',none:'කිසිවක් නෑ'}[S.cur.method]||'-';
-  const hw=x=>x==='yes'?'ඔව්':x==='no'?'නෑ':'-';
-  const startL={asap:'හැකි ඉක්මනින්','2w':'සති 2ක් ඇතුළත','1m':'මාසයක් ඇතුළත',later:'පස්සේ'}[S.plan.start]||'-';
-  const payL={full:'එකවර','2':'වාරික 2','3':'වාරික 3'}[S.plan.pay]||'-';
-  const sum=`🏪 ${b.name} (${TYPES[S.type]?TYPES[S.type].si:''})\n📍 ${[b.addr,b.district].filter(Boolean).join(', ')||'-'} · Branches ${num(b.branches)||1} · Staff ${b.staff||'-'}\n👤 ${c.owner} · 📞 ${c.phone}${wa&&wa!==c.phone?' · WA '+wa:''}${c.email?' · '+c.email:''}\n📒 දැනට: ${meth} · Items ${S.cur.items||'-'} · Bills/day ${S.cur.bills||'-'}\n⚠️ ප්‍රශ්න: ${pr.join(', ')||'-'}\n🧩 Features: Basic${fl.length?' + '+fl.join(', '):''}\n🖥️ Cashiers ${S.cashiers}${S.data?' · Items දාලා දීම':''}\n💻 PC ${hw(S.hw.pc)} · Printer ${hw(S.hw.printer)}${S.feats.includes('barcode')?' · Scanner '+hw(S.hw.scanner):''} · CCTV quote ${hw(S.hw.cctv)}\n📅 ${startL} · 💳 ${payL}${S.plan.notes?'\n📝 '+S.plan.notes:''}\n💰 ඇස්තමේන්තුව: ${fmt(price())} + අවුරුද්දට ${fmt(yearly())}`;
-  const data={v:1,ref:S.ref,type:S.type,b,c:{owner:c.owner,phone:c.phone,wa,email:c.email},fl,price:price(),yearly:yearly(),sum};
-  const txt=`*🧾 Vibe POS – නව Application*\nRef: *${S.ref}*\n\n${sum}\n\n— Life Manager import code —\nLMAPP:${b64(JSON.stringify(data))}`;
-  return 'https://wa.me/'+WA+'?text='+encodeURIComponent(txt)}
 
-/* ---------- live demo ---------- */
+/* WhatsApp message — fixed labelled format, read back by Life Manager import */
+function buildMsg(){const b=S.biz,c=S.c,wa=c.sameWa?c.phone:c.wa,d=discount();
+  const L2=(k,v)=>v?k+': '+v+'\n':'';
+  const meth=(METHODS.find(m=>m[0]===S.cur.method)||[])[2];
+  const pr=PROBLEMS.filter(p=>S.cur.problems.includes(p[0])).map(p=>p[1]);
+  const yn=x=>x==='yes'?'ඇත':x==='no'?'නැත':'';
+  const st=(STARTS.find(x=>x[0]===S.plan.start)||[])[1];
+  let m='*Vibe POS – නව අයදුම්පත*\n';
+  m+='යොමු අංකය: '+S.ref+'\n\n';
+  m+='*ව්‍යාපාරික තොරතුරු*\n'+L2('ව්‍යාපාරයේ නම',b.name.trim())+L2('ව්‍යාපාර වර්ගය',TYPES[S.type]?TYPES[S.type].si:'')+L2('ලිපිනය',[b.addr.trim(),b.district].filter(Boolean).join(', '))+L2('ශාඛා',String(num(b.branches)||1))+L2('සේවක සංඛ්‍යාව',b.staff)+'\n';
+  m+='*සම්බන්ධතා තොරතුරු*\n'+L2('හිමිකරු',c.owner.trim())+L2('දුරකථනය',c.phone.trim())+(wa&&wa!==c.phone?L2('WhatsApp',wa.trim()):'')+L2('විද්‍යුත් තැපෑල',c.email.trim())+L2('ඇමතීමට සුදුසු වේලාව',(TIMES.find(x=>x[0]===c.time)||[])[1])+'\n';
+  if(meth||S.cur.items||S.cur.bills||pr.length)m+='*වත්මන් ක්‍රියාවලිය*\n'+L2('වාර්තා තබන ක්‍රමය',meth)+L2('භාණ්ඩ ප්‍රමාණය',S.cur.items)+L2('දිනකට බිල්පත්',S.cur.bills)+L2('ගැටලු',pr.join(', '))+'\n';
+  m+='*අවශ්‍ය පහසුකම්*\n• මූලික පැකේජය\n'+S.feats.map(id=>FM[id]?'• '+FM[id].si+'\n':'').join('')+L2('Cashier කවුන්ටර',String(S.cashiers))+(S.data?'භාණ්ඩ ලැයිස්තුව ඇතුළත් කිරීම: අවශ්‍යයි\n':'')+'\n';
+  const hw=[S.hw.pc&&'පරිගණකය '+yn(S.hw.pc),S.hw.printer&&'මුද්‍රණ යන්ත්‍රය '+yn(S.hw.printer),S.feats.includes('barcode')&&S.hw.scanner&&'Scanner '+yn(S.hw.scanner),S.hw.cctv==='yes'&&'CCTV මිල ගණන් අවශ්‍යයි'].filter(Boolean);
+  if(hw.length)m+='*දෘඪාංග*\n'+hw.join(' · ')+'\n\n';
+  if(st||S.plan.notes.trim())m+='*ආරම්භය*\n'+L2('අපේක්ෂිත කාලය',st)+L2('සටහන්',S.plan.notes.trim().replace(/\n+/g,' '))+'\n';
+  m+='*ඇස්තමේන්තුව*\n'+(d?'පැකේජ වට්ටම: '+fmt(d)+'\n':'')+'මුළු මුදල: '+fmt(price())+'\nවාර්ෂික නඩත්තු සහ සහාය ගාස්තුව: '+fmt(yearly());
+  return 'https://wa.me/'+WA+'?text='+encodeURIComponent(m)}
+
+/* ---------- owner demo (phone) ---------- */
 const SAMPLE={
- clothing:[['👕','T-Shirt',1850,24,['S','M','L','XL']],['👗','Frock',3500,12,['S','M','L']],['👖','Denim Jeans',4200,18,['30','32','34']],['🥻','Saree',8500,6],['🧒','Kids Shirt',1200,30,['2Y','4Y','6Y']],['🩳','Shorts',1600,8]],
- restaurant:[['🍛','Rice & Curry',450,99],['🥘','Chicken Kottu',950,99],['🍚','Fried Rice',900,99],['🥞','Egg Hopper',120,99],['☕','Milk Tea',100,99],['🍹','Lime Juice',250,99]],
- supermarket:[['🌾','Samba Rice 1kg',260,40,0,190],['🍬','Sugar 1kg',240,35],['🥛','Milk Powder 400g',1050,9,0,22],['🫘','Dhal 1kg',380,25],['🍪','Biscuits',180,48,0,12],['🧼','Soap',140,60]],
- tile:[['🟫','Floor Tile 2x2 (sq.ft)',320,1200],['⬜','Wall Tile 1x1 (sq.ft)',280,900],['🪣','Tile Adhesive 20kg',2400,40],['🧂','Grout 1kg',450,60],['⬛','Granite (sq.ft)',1450,300],['📏','Skirting (ft)',380,7]],
- factory:[['🥜','Mixture 100g',150,240],['🥨','Murukku 200g',300,180],['🌰','Cashew Mix 250g',1250,40],['🥔','Chips 100g',150,320],['🧅','Bombay Onion 100g',180,6],['🎁','Gift Pack',2500,25]],
- pharmacy:[['💊','Paracetamol strip',50,200,0,240],['🍊','Vitamin C',450,30,0,18],['🧴','Cough Syrup',750,14,0,60],['🩹','Bandage',120,80],['🥤','ORS',60,120,0,9],['🧪','Sanitizer',350,25]],
- other:[['📦','Item A',500,40],['📦','Item B',1200,25],['📦','Item C',250,60],['📦','Item D',3200,6],['📦','Item E',800,30],['📦','Item F',150,90]]};
+ clothing:[['👕','T-Shirt',1850,24],['👗','Frock',3500,12],['👖','Denim Jeans',4200,6],['🥻','Saree',8500,9],['🧒','Kids Shirt',1200,30],['🩳','Shorts',1600,4]],
+ restaurant:[['🍛','Rice & Curry',450,80],['🥘','Chicken Kottu',950,40],['🍚','Fried Rice',900,35],['🥞','Egg Hopper',120,90],['☕','Milk Tea',100,60],['🍹','Lime Juice',250,8]],
+ supermarket:[['🌾','Samba Rice 1kg',260,40],['🍬','Sugar 1kg',240,7],['🥛','Milk Powder 400g',1050,9],['🫘','Dhal 1kg',380,25],['🍪','Biscuits',180,48],['🧼','Soap',140,60]],
+ tile:[['🟫','Floor Tile 2x2',320,1200],['⬜','Wall Tile 1x1',280,900],['🪣','Tile Adhesive 20kg',2400,6],['🧂','Grout 1kg',450,60],['⬛','Granite (sq.ft)',1450,300],['📏','Skirting (ft)',380,8]],
+ factory:[['🥜','Mixture 100g',150,240],['🥨','Murukku 200g',300,180],['🌰','Cashew Mix 250g',1250,40],['🥔','Chips 100g',150,320],['🧅','Onion Snack 100g',180,6],['🎁','Gift Pack',2500,25]],
+ pharmacy:[['💊','Paracetamol',50,200],['🍊','Vitamin C',450,30],['🧴','Cough Syrup',750,5],['🩹','Bandage',120,80],['🥤','ORS',60,120],['🧪','Sanitizer',350,25]],
+ other:[['📦','භාණ්ඩය A',500,40],['📦','භාණ්ඩය B',1200,25],['📦','භාණ්ඩය C',250,60],['📦','භාණ්ඩය D',3200,6],['📦','භාණ්ඩය E',800,30],['📦','භාණ්ඩය F',150,90]]};
+const PROFILE={clothing:[85000,.32],restaurant:[65000,.45],supermarket:[160000,.14],tile:[220000,.22],factory:[180000,.35],pharmacy:[75000,.2],other:[55000,.25]};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 let D=null;
-function demoInit(){const ty=S.type||'other',it=(SAMPLE[ty]||SAMPLE.other).map((x,i)=>({id:i,e:x[0],n:x[1],p:x[2],s:x[3],v:x[4]||null,exp:x[5]||0,sold:0}));
-  D={tab:'bill',items:it,cart:[],cust:'',table:'',deliv:false,bills:[],cred:[{n:'Nimal Perera',b:12500},{n:'Kamala Stores',b:4800},{n:'Sunil',b:0}],pts:{}};
-  [[1,2],[0,1],[3,1],[2,2]].forEach(([i,q])=>{const x=D.items[i%D.items.length];x.sold+=q;x.s=Math.max(0,x.s-q);D.bills.push({total:x.p*q,items:[{n:x.n,q,p:x.p}],t:'09:'+(10+D.bills.length*7)})})}
+function demoInit(){const ty=S.type||'other',P=PROFILE[ty],r=rng(ty.length*977+7),days=[];
+  for(let i=89;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const wk=dt.getDay(),f=(wk===0||wk===6?1.25:1)*(0.75+r()*0.5)*(1+(89-i)*0.009);const s=Math.round(P[0]*f/10)*10;days.push({d:dt,s,b:Math.max(8,Math.round(s/(P[0]/45)*(0.9+r()*0.2)))})}
+  {const a=days[88],z=days[89];z.s=Math.round(a.s*1.12/10)*10;z.b=Math.round(a.b*1.1)}
+  const items=(SAMPLE[ty]||SAMPLE.other).map((x,i)=>({e:x[0],n:x[1],p:x[2],s:x[3],w:0.6+r()*1.4,exp:ty==='supermarket'||ty==='pharmacy'?[190,12,22,240,9,60][i]:0}));
+  D={tab:'dash',per:'week',days,items,m:P[1],cred:[['Nimal Perera',42500,12],['Kamala Stores',18400,38],['Sunil Traders',9600,5],['Ruwan Silva',6200,61]],
+    cash:.62,card:.23,credit:has('credit')?.15:0}}
 const has=id=>S.feats.includes(id);
-function dTabs(){const T=[['bill','🧾','Billing'],['stock','📦','Stock'],has('credit')&&['cred','📒',t('ණය පොත','Credit')],['rep','📊','Reports'],has('ownerapp')&&['owner','📱','Owner App'],['more','✨',t('තවත්','More')]].filter(Boolean);
+const sumS=a=>a.reduce((x,d)=>x+d.s,0),sumB=a=>a.reduce((x,d)=>x+d.b,0);
+const dlab=d=>['ඉරි','සඳු','අඟ','බදා','බ්‍රහ','සිකු','සෙන'][d.getDay()];
+const dlabE=d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
+function bars(arr,lab,col){const W=320,H=150,mx=Math.max(...arr.map(x=>x.v))*1.12||1,n=arr.length,bw=W/n;
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H+22}" role="img" aria-label="${t('විකුණුම් ප්‍රස්ථාරය','Sales chart')}">${[.25,.5,.75,1].map(g=>`<line x1="0" x2="${W}" y1="${H-H*g}" y2="${H-H*g}" stroke="#eef0f7"/>`).join('')}${arr.map((x,i)=>{const h=Math.max(2,x.v/mx*H),last=i===n-1;return `<rect x="${i*bw+bw*.18}" y="${H-h}" width="${bw*.64}" height="${h}" rx="${Math.min(5,bw*.2)}" fill="${last?'#db2777':col||'#6366f1'}" opacity="${last?1:.85}"><title>${esc(x.l)}: ${fmt(x.v)}</title></rect>${lab&&(n<=8||i%Math.ceil(n/8)===0||last)?`<text x="${i*bw+bw/2}" y="${H+15}" text-anchor="middle" font-size="10" fill="#646a86">${esc(x.l)}</text>`:''}`}).join('')}${n<=8?arr.map((x,i)=>`<text x="${i*bw+bw/2}" y="${H-Math.max(2,x.v/mx*H)-4}" text-anchor="middle" font-size="9" fill="#141631" font-weight="700">${fmtK(x.v)}</text>`).join(''):''}</svg></div>`}
+function topItems(scale){const tot=D.items.reduce((a,x)=>a+x.w*x.p,0);return D.items.map(x=>({...x,v:Math.round(x.w*x.p/tot*scale)})).sort((a,b)=>b.v-a.v).slice(0,5)}
+function topList(scale){const T=topItems(scale),mx=T[0].v;return `<div class="bars">${T.map(x=>`<div class="b"><span>${x.e} ${esc(x.n)}</span><i style="width:${Math.max(4,x.v/mx*52)}%"></i><b class="amt">${fmt(x.v)}</b></div>`).join('')}</div>`}
+const kc=(cls,lab,val,sub)=>`<div class="kc ${cls}"><small>${esc(lab)}</small><b>${val}</b>${sub?`<i>${sub}</i>`:''}</div>`;
+function dDash(){const td=D.days[D.days.length-1],yd=D.days[D.days.length-2],ch=Math.round((td.s/yd.s-1)*100),cr=D.cred.reduce((a,c)=>a+c[1],0);
+  const low=D.items.filter(x=>x.s<10),exp=has('expiry')?D.items.filter(x=>x.exp&&x.exp<30):[];
+  return `<div class="kg">${kc('k1',t('අද විකුණුම්','Today\'s sales'),fmt(td.s),`${ch>=0?'▲':'▼'} ${Math.abs(ch)}% ${t('ඊයේට සාපේක්ෂව','vs yesterday')}`)}${kc('k2',t('අද ලාභය','Today\'s profit'),fmt(td.s*D.m),`${Math.round(D.m*100)}% margin`)}${kc('k3',t('අද බිල්පත්','Bills today'),td.b,`${t('සාමාන්‍ය','Avg')} ${fmt(td.s/td.b)}`)}${has('credit')?kc('k4',t('ලැබිය යුතු ණය','Receivables'),fmt(cr),`${D.cred.length} ${t('පාරිභෝගිකයින්','customers')}`):kc('k4',t('මෙම මාසය','This month'),fmt(sumS(D.days.slice(-30))),t('දින 30','30 days'))}</div>
+  <div class="dcard"><h3>📊 ${t('පසුගිය දින 7 විකුණුම්','Last 7 days')}</h3>${bars(D.days.slice(-7).map(d=>({l:L==='en'?dlabE(d.d):dlab(d.d),v:d.s})),1)}</div>
+  <div class="dcard"><h3>🔔 ${t('දැනුම්දීම්','Alerts')}</h3>${low.length?`<div class="alert r">📦 <span>${t('තොග අඩු භාණ්ඩ','Low stock')}: <b>${esc(low.map(x=>x.n).join(', '))}</b></span></div>`:''}${exp.length?`<div class="alert y">⏳ <span>${t('කල් ඉකුත් වීමට ආසන්න','Expiring soon')}: <b>${esc(exp.map(x=>x.n).join(', '))}</b></span></div>`:''}${has('credit')?`<div class="alert b">📒 <span>${t('දින 30ට වඩා පැරණි ණය','Credit over 30 days')}: <b>${fmt(D.cred.filter(c=>c[2]>30).reduce((a,c)=>a+c[1],0))}</b></span></div>`:''}${has('cheque')?`<div class="alert b">🏦 <span>${t('මෙම සතියේ බැංකුගත කළ යුතු චෙක්පත්','Cheques due this week')}: <b>${fmt(185000)}</b></span></div>`:''}</div>
+  <div class="dcard"><h3>🏆 ${t('අද වැඩිපුරම විකිණුණු භාණ්ඩ','Top sellers today')}</h3>${topList(td.s)}</div>`}
+function dSales(){const per=D.per,arr=per==='today'?null:per==='week'?D.days.slice(-7):D.days.slice(-30),prev=per==='week'?D.days.slice(-14,-7):D.days.slice(-60,-30);
+  const td=D.days[D.days.length-1];let tot,bills,chart,ch;
+  if(per==='today'){tot=td.s;bills=td.b;const hrs=[8,9,10,11,12,13,14,15,16,17,18,19],w=[.4,.7,1,1.2,1.5,1.3,.9,.8,1,1.3,1.1,.6],sw=w.reduce((a,b)=>a+b,0);chart=bars(hrs.map((h,i)=>({l:h+'',v:Math.round(tot*w[i]/sw)})),1,'#0ea5e9');ch=Math.round((td.s/D.days[D.days.length-8].s-1)*100)}
+  else{tot=sumS(arr);bills=sumB(arr);chart=bars(arr.map(d=>({l:per==='week'?(L==='en'?dlabE(d.d):dlab(d.d)):String(d.d.getDate()),v:d.s})),1);ch=Math.round((tot/sumS(prev)-1)*100)}
+  const pm=[['💵',t('මුදල්','Cash'),D.cash],['💳',t('කාඩ්පත්','Card'),D.card],...(has('credit')?[['📒',t('ණය','Credit'),D.credit]]:[])];const pmS=pm.reduce((a,x)=>a+x[2],0);
+  const cs=S.cashiers>1?Array.from({length:S.cashiers},(_,i)=>i):null;
+  return `<div class="seg">${[['today',t('අද','Today')],['week',t('මෙම සතිය','This week')],['month',t('මෙම මාසය','This month')]].map(x=>`<button class="${per===x[0]?'on':''}" data-act="dper" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="kg">${kc('k1',t('මුළු විකුණුම්','Total sales'),fmt(tot),`${ch>=0?'▲':'▼'} ${Math.abs(ch)}% ${t('පෙර කාලයට සාපේක්ෂව','vs previous')}`)}${kc('k3',t('බිල්පත්','Bills'),bills.toLocaleString(),`${t('සාමාන්‍ය බිල්පත','Avg bill')} ${fmt(tot/bills)}`)}</div>
+  <div class="dcard"><h3>📈 ${per==='today'?t('පැය අනුව විකුණුම්','Sales by hour'):t('දින අනුව විකුණුම්','Sales by day')}</h3>${chart}</div>
+  <div class="dcard"><h3>💳 ${t('ගෙවීම් ක්‍රම අනුව','By payment method')}</h3>${pm.map(x=>`<div class="row"><div style="font-size:20px">${x[0]}</div><div class="g"><div class="t">${esc(x[1])}</div><div class="m">${Math.round(x[2]/pmS*100)}%</div></div><div class="amt">${fmt(tot*x[2]/pmS)}</div></div>`).join('')}</div>
+  ${cs?`<div class="dcard"><h3>🖥️ ${t('Cashier අනුව','By cashier')}</h3>${cs.map(i=>`<div class="row"><div class="g"><div class="t">${t('කවුන්ටරය','Counter')} ${i+1}</div></div><div class="amt">${fmt(tot*(i===0?.58:.42/(cs.length-1)))}</div></div>`).join('')}</div>`:''}
+  <div class="dcard"><h3>🏆 ${t('වැඩිපුරම විකිණුණු භාණ්ඩ','Top sellers')}</h3>${topList(tot)}</div>`}
+function dPL(){const mo=D.days.slice(-30),rev=sumS(mo),cogs=Math.round(rev*(1-D.m-.0)),gp=rev-cogs,ex=[[t('කුලිය','Rent'),Math.round(rev*.025/1000)*1000],[t('වැටුප්','Salaries'),Math.round(rev*.045/1000)*1000],[t('විදුලිය සහ ජලය','Utilities'),Math.round(rev*.008/100)*100],[t('වෙනත් වියදම්','Other expenses'),Math.round(rev*.006/100)*100]],et=ex.reduce((a,x)=>a+x[1],0),np=gp-et;
+  const mon=[2,1,0].map(k=>{const a=D.days.slice(D.days.length-30*(k+1),D.days.length-30*k);const s=sumS(a);return{l:k===0?t('මෙම මාසය','This'):k===1?t('පසුගිය','Last'):t('ඊට පෙර','Prior'),v:Math.round(s*D.m-s*.084)}});
+  return `<div class="kg">${kc('k2',t('ශුද්ධ ලාභය','Net profit'),fmt(np),`${(np/rev*100).toFixed(1)}% ${t('ශුද්ධ ලාභ අනුපාතය','net margin')}`)}${kc('k1',t('දළ ලාභය','Gross profit'),fmt(gp),`${Math.round(gp/rev*100)}% margin`)}</div>
+  <div class="dcard pl"><h3>📈 ${t('ලාභ අලාභ ප්‍රකාශය – පසුගිය දින 30','Profit & loss – last 30 days')}</h3>
+  <div class="r"><span>${t('විකුණුම් ආදායම','Sales revenue')}</span><b>${fmt(rev)}</b></div><div class="r"><span>${t('විකුණුම් පිරිවැය','Cost of sales')}</span><span>(${fmt(cogs)})</span></div><div class="r" style="font-weight:700"><span>${t('දළ ලාභය','Gross profit')}</span><span>${fmt(gp)}</span></div>
+  ${ex.map(x=>`<div class="r s"><span>${esc(x[0])}</span><span>(${fmt(x[1])})</span></div>`).join('')}
+  <div class="r t"><span>${t('ශුද්ධ ලාභය','Net profit')}</span><span style="color:#16a34a">${fmt(np)}</span></div></div>
+  <div class="dcard"><h3>📊 ${t('මාසික ශුද්ධ ලාභය','Monthly net profit')}</h3>${bars(mon,1,'#10b981')}</div>`}
+function dStock(){const val=D.items.reduce((a,x)=>a+x.p*x.s*.75,0)*18,low=D.items.filter(x=>x.s<10);
+  return `<div class="kg">${kc('k1',t('තොග වටිනාකම','Stock value'),fmt(val),t('පිරිවැය මිල අනුව','At cost'))}${kc('k4',t('තොග අඩු භාණ්ඩ','Low stock items'),low.length,t('නැවත ඇණවුම් කළ යුතුයි','Need reordering'))}</div>
+  <div class="dcard"><h3>📦 ${t('තොග තත්ත්වය','Stock status')}</h3>${D.items.map(x=>{const lw=x.s<10,ex=has('expiry')&&x.exp;return `<div class="row"><div style="font-size:22px">${x.e}</div><div class="g"><div class="t">${esc(x.n)}</div><div class="m">${fmt(x.p)}${ex?` · ⏳ ${t('කල් ඉකුත් වීමට දින','expires in')} ${x.exp}`:''}${has('variant')&&S.type==='clothing'?' · S / M / L / XL':''}</div></div>${ex&&x.exp<30?`<span class="badge y">${t('ආසන්නයි','Soon')}</span>`:''}<span class="badge ${lw?'r':'g'}">${x.s}</span></div>`}).join('')}</div>
+  <div class="dcard"><h3>🚚 ${t('අවසන් GRN','Latest GRN')}</h3><div class="row"><div class="g"><div class="t">GRN-0148</div><div class="m">${t('ඊයේ','Yesterday')} · ${D.items.length} ${t('භාණ්ඩ','items')}</div></div><div class="amt">${fmt(D.items.reduce((a,x)=>a+x.p*20*.75,0))}</div></div>${has('supplier')?`<div class="alert b">🚚 <span>${t('සැපයුම්කරුවන්ට ගෙවිය යුතු මුළු මුදල','Payable to suppliers')}: <b>${fmt(286500)}</b></span></div>`:''}</div>`}
+function dCred(){const tot=D.cred.reduce((a,c)=>a+c[1],0);
+  return `<div class="kg">${kc('k4',t('ලැබිය යුතු මුළු ණය','Total receivable'),fmt(tot),`${D.cred.length} ${t('පාරිභෝගිකයින්','customers')}`)}${kc('k2',t('මෙම මාසයේ අය කළ','Collected this month'),fmt(tot*1.4),'▲ 12%')}</div>
+  <div class="dcard"><h3>📒 ${t('ණය ගිණුම්','Credit accounts')}</h3>${D.cred.map(c=>`<div class="row"><div class="g"><div class="t">${esc(c[0])}</div><div class="m">${t('දින','Days')} ${c[2]}</div></div>${c[2]>30?`<span class="badge r">${t('කල් ඉකුත්','Overdue')}</span>`:''}<div class="amt" style="color:#dc2626">${fmt(c[1])}</div></div>`).join('')}${has('sms')?`<button class="btn ghost" style="width:100%;margin-top:12px" data-act="dsms">📩 ${t('කල් ඉකුත් ණය සඳහා SMS මතක් කිරීම් යවන්න','Send SMS reminders for overdue credit')}</button>`:''}</div>`}
+function dMore(){const td=D.days[D.days.length-1].s,C=[];
+  if(has('attend'))C.push(['🕐',t('අද පැමිණීම','Attendance today'),`<div class="kpis"><div><b style="color:#16a34a">5</b><span>${t('පැමිණ ඇත','Present')}</span></div><div><b style="color:#dc2626">1</b><span>${t('නොපැමිණි','Absent')}</span></div><div><b style="color:#f59e0b">1</b><span>${t('ප්‍රමාද','Late')}</span></div></div>`]);
+  if(has('salary'))C.push(['💰',t('මෙම මාසයේ වැටුප්','Payroll this month'),`<div class="pl"><div class="r"><span>${t('මුළු වැටුප්','Gross salaries')}</span><b>${fmt(312000)}</b></div><div class="r s"><span>EPF 12% + ETF 3%</span><span>${fmt(46800)}</span></div><div class="r s"><span>${t('අත්තිකාරම්','Advances')}</span><span>${fmt(25000)}</span></div></div>`]);
+  if(has('commission'))C.push(['🤝',t('කොමිස් – ඉහළම','Top commission'),`<div class="row"><div class="g"><div class="t">Kasun</div></div><div class="amt">${fmt(8400)}</div></div><div class="row"><div class="g"><div class="t">Dilini</div></div><div class="amt">${fmt(6150)}</div></div>`]);
+  if(has('outlets'))C.push(['🏪',t('අලෙවිසැල් අනුව අද විකුණුම්','Sales by outlet today'),bars([['Monaragala',.34],['Wellawaya',.24],['Buttala',.22],['Siyambalanduwa',.2]].map(x=>({l:x[0].slice(0,6),v:Math.round(td*x[1])})),1,'#f59e0b')]);
+  if(has('tables'))C.push(['🪑',t('මේස තත්ත්වය','Tables'),`<div class="kpis"><div><b>6</b><span>${t('භාවිතයේ','Occupied')}</span></div><div><b>4</b><span>${t('හිස්','Free')}</span></div><div><b>${fmt(18450)}</b><span>${t('විවෘත බිල්','Open bills')}</span></div></div>`]);
+  if(has('delivery'))C.push(['🛵',t('අද බෙදාහැරීම්','Deliveries today'),`<div class="kpis"><div><b>14</b><span>${t('ඇණවුම්','Orders')}</span></div><div><b>11</b><span>${t('භාර දුන්','Delivered')}</span></div><div><b>${fmt(12600)}</b><span>${t('ගාස්තු','Charges')}</span></div></div>`]);
+  if(has('loyalty'))C.push(['🎁',t('ලෝයල්ටි සාමාජිකයින්','Loyalty members'),`<div class="kpis"><div><b>486</b><span>${t('සාමාජිකයින්','Members')}</span></div><div><b>38</b><span>${t('මෙම මාසය නව','New')}</span></div><div><b>52%</b><span>${t('නැවත පැමිණීම','Return rate')}</span></div></div>`]);
+  if(has('cheque'))C.push(['🏦',t('ඉදිරි චෙක්පත්','Upcoming cheques'),`<div class="row"><div class="g"><div class="t">${t('ලැබිය යුතු','Receivable')}</div><div class="m">${t('දින 7 ඇතුළත','Within 7 days')}</div></div><div class="amt">${fmt(185000)}</div></div><div class="row"><div class="g"><div class="t">${t('ගෙවිය යුතු','Payable')}</div><div class="m">${t('දින 7 ඇතුළත','Within 7 days')}</div></div><div class="amt">${fmt(120000)}</div></div>`]);
+  if(has('expense'))C.push(['🧾',t('අද වියදම්','Expenses today'),`<div class="row"><div class="g"><div class="t">${t('ප්‍රවාහන','Transport')}</div></div><div class="amt">${fmt(2500)}</div></div><div class="row"><div class="g"><div class="t">${t('කාර්යාල ද්‍රව්‍ය','Office supplies')}</div></div><div class="amt">${fmt(1200)}</div></div>`]);
+  if(has('quote'))C.push(['📄',t('මිල ගණන්','Quotations'),`<div class="kpis"><div><b>9</b><span>${t('මෙම මාසය','This month')}</span></div><div><b>6</b><span>${t('බිල්පත් වූ','Converted')}</span></div><div><b>67%</b><span>${t('සාර්ථකත්වය','Success')}</span></div></div>`]);
+  if(has('wabill')||has('sms'))C.push(['💬',t('පණිවිඩ','Messages'),`<div class="kpis">${has('wabill')?`<div><b>128</b><span>${t('WhatsApp බිල්','WhatsApp bills')}</span></div>`:''}${has('sms')?`<div><b>342</b><span>${t('SMS යැවූ','SMS sent')}</span></div>`:''}</div>`]);
+  if(has('ai'))C.push(['🤖',t('AI සහායක','AI Assistant'),`<div class="wab" style="background:#eef2ff">"${t('අද ලාභය කීයද?','What is today\'s profit?')}"</div><div class="wab">${t('අද ඇස්තමේන්තුගත ලාභය','Estimated profit today')} ${fmt(td*D.m)}. ${t('ඊයේට වඩා වැඩියි. වැඩිපුරම ලාභය ලැබුණේ','Higher than yesterday. Top contributor:')} ${esc(topItems(td)[0].n)} 📈</div>`]);
+  if(has('ownerapp'))C.push(['📱',t('හිමිකරු ජංගම යෙදුම','Owner mobile app'),`<p class="note" style="margin:0">${t('මෙම Demo එකේ ඔබ දකින සියලු තොරතුරු ඕනෑම ස්ථානයක සිට ඔබේ ජංගම දුරකථනයෙන් සජීවීව නිරීක්ෂණය කළ හැක.','Everything in this demo, live on your phone from anywhere.')}</p>`]);
+  if(has('barcode'))C.push(['🏷️','Barcode',`<p class="note" style="margin:0">${t('අද Barcode scan මගින් බිල්පත් කළ භාණ්ඩ','Items billed by scanning today')}: <b>1,248</b></p>`]);
+  return C.length?C.map(c=>`<div class="dcard"><h3>${c[0]} ${esc(c[1])}</h3>${c[2]}</div>`).join(''):`<div class="dcard"><p class="note" style="margin:0">${t('ඔබ තෝරාගත් සියලු පහසුකම් අනෙක් කොටස්වල දැක්වේ.','All your features are shown in the other tabs.')}</p></div>`}
+function dTabs(){const T=[['dash','📊','Dashboard'],['sales','💹',t('විකුණුම්','Sales')],['pl','📈',t('ලාභ අලාභ','P&L')],['stock','📦',t('තොග','Stock')],has('credit')&&['cred','📒',t('ණය','Credit')],['more','✨',t('තවත්','More')]].filter(Boolean);
   return `<div class="dtabs"><div class="in">${T.map(x=>`<button class="${D.tab===x[0]?'on':''}" data-act="dtab" data-v="${x[0]}"><b>${x[1]}</b>${esc(x[2])}</button>`).join('')}</div></div>`}
-const cartTot=()=>D.cart.reduce((a,c)=>a+c.p*c.q,0);
-function dBill(){const ty=S.type||'other';
-  return `${has('barcode')?`<div class="scan"><input id="scanin" placeholder="${esc(t('Barcode scan කරන්න / item search','Scan barcode / search item'))}" data-act="none"><button class="btn sm" data-act="scan">📷 Scan</button></div>`:''}
-  ${has('tables')?`<div class="dcard"><h3>🪑 ${t('Table තෝරන්න','Choose table')}</h3><div class="chips">${[1,2,3,4,5,6].map(n=>`<button class="chip ${D.table==n?'on':''}" data-act="dtable" data-v="${n}">T${n}</button>`).join('')}${has('delivery')?`<button class="chip ${D.deliv?'on':''}" data-act="ddeliv">🛵 Delivery</button>`:''}</div></div>`:has('delivery')?`<div class="chips" style="margin-bottom:10px"><button class="chip ${D.deliv?'on':''}" data-act="ddeliv">🛵 Delivery order</button></div>`:''}
-  <div class="items">${D.items.map(x=>`<button class="item" data-act="dadd" data-v="${x.id}"><div class="e">${x.e}</div><b>${esc(x.n)}</b><span>${fmt(x.p)}</span><small>${ty==='restaurant'?'':'Stock: '+x.s}${has('variant')&&x.v?' · '+x.v.join('/'):''}</small></button>`).join('')}</div>
-  <div class="dcard cart" style="margin-top:12px"><h3>🧾 ${t('Bill එක','Current bill')}${D.table?` · T${D.table}`:''}${D.deliv?' · 🛵':''}</h3>${D.cart.length?D.cart.map((c,i)=>`<div class="ln"><div style="flex:1;min-width:0"><b style="font-size:13px">${esc(c.n)}</b>${c.var?` <span class="badge">${esc(c.var)}</span>`:''}<div class="note">${fmt(c.p)}</div></div><div class="q"><button data-act="dq" data-i="${i}" data-d="-1">−</button><b>${c.q}</b><button data-act="dq" data-i="${i}" data-d="1">+</button></div><div class="amt" style="width:78px;text-align:right">${fmt(c.p*c.q)}</div></div>`).join(''):`<p class="note" style="text-align:center;margin:8px 0">${t('Items ඔබලා bill එකට දාන්න 👆','Tap items to add them 👆')}</p>`}
-  ${(has('credit')||has('loyalty'))?`<label class="f" style="margin-top:10px">${t('Customer','Customer')}</label><select data-act="none" id="dcust"><option value="">${t('Walk-in customer','Walk-in customer')}</option>${D.cred.map(c=>`<option${D.cust===c.n?' selected':''}>${esc(c.n)}</option>`).join('')}</select>`:''}
-  <div class="tot"><span>${t('එකතුව','Total')}</span><span>${fmt(cartTot())}</span></div>
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn green" style="flex:1" data-act="dpay" data-v="cash">💵 Cash</button>${has('credit')?`<button class="btn" style="flex:1;background-color:#f59e0b" data-act="dpay" data-v="credit">📒 ${t('ණයට','On credit')}</button>`:''}</div></div>`}
-function dStock(){const ty=S.type||'other';return `<div class="dcard"><h3>📦 Stock ${has('supplier')?`<button class="btn sm ghost" style="margin-left:auto" data-act="dgrn">🚚 GRN +</button>`:''}</h3>${D.items.map(x=>{const low=x.s<10,ex=has('expiry')&&x.exp;return `<div class="row"><div style="font-size:24px">${x.e}</div><div class="g"><div class="t">${esc(x.n)}</div><div class="m">${fmt(x.p)}${ex?` · ⏳ ${t('කල් ඉකුත් වෙන්න දින','Expires in')} ${x.exp}`:''}</div></div>${ex&&x.exp<30?`<span class="badge y">⏳ ${t('ළඟයි','Soon')}</span>`:''}${ty!=='restaurant'?`<span class="badge ${low?'r':'g'}">${x.s}${low?' ⚠️':''}</span>`:''}</div>`}).join('')}${has('supplier')?`<p class="note" style="margin:10px 0 0">💡 ${t('GRN ඔබුවාම supplier ගෙන් ආපු stock එකතු වෙනවා','GRN adds stock received from suppliers')}</p>`:''}</div>`}
-function dCred(){return `<div class="dcard"><h3>📒 ${t('ණය පොත','Credit book')}</h3>${D.cred.map((c,i)=>`<div class="row"><div class="g"><div class="t">${esc(c.n)}</div><div class="m">${c.b?t('ගෙවිය යුතු','Owes'):t('ණය නෑ','No balance')}</div></div><div class="amt" style="color:${c.b?'#dc2626':'#16a34a'}">${fmt(c.b)}</div>${c.b?`<button class="btn sm green" data-act="dcpay" data-i="${i}">${t('ගෙව්වා','Paid')}</button>`:''}</div>`).join('')}<p class="note" style="margin:10px 0 0">💡 ${t('Billing එකේ "ණයට" ඔබලා customer කෙනෙක්ට ණයට දීලා බලන්න','Try a credit sale from Billing')}</p></div>`}
-function dRep(){const tot=D.bills.reduce((a,b)=>a+b.total,0),n=D.bills.length,top=D.items.slice().sort((a,b)=>b.sold*b.p-a.sold*a.p).slice(0,5),mx=Math.max(1,...top.map(x=>x.sold*x.p));
-  return `<div class="dcard"><h3>📊 ${t('අද විකුණුම්','Today\'s sales')}</h3><div class="kpis"><div><b>${fmt(tot)}</b><span>${t('විකුණුම්','Sales')}</span></div><div><b>${n}</b><span>Bills</span></div><div><b>${fmt(n?tot/n:0)}</b><span>${t('සාමාන්‍ය bill','Avg bill')}</span></div></div>${has('pl')?`<div class="kpis" style="margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))"><div><b style="color:#16a34a">${fmt(tot*.28)}</b><span>${t('ඇස්තමේන්තු ලාභය','Est. profit')}</span></div><div><b>28%</b><span>Margin</span></div></div>`:''}</div>
-  <div class="dcard bars"><h3>🏆 ${t('වැඩිපුරම විකිණුණු','Top sellers')}</h3>${top.map(x=>`<div class="b"><span>${x.e} ${esc(x.n)}</span><i style="width:${Math.max(4,x.sold*x.p/mx*60)}%"></i><b class="amt">${fmt(x.sold*x.p)}</b></div>`).join('')}</div>
-  <div class="dcard"><h3>🧾 ${t('අද bills','Today\'s bills')}</h3>${D.bills.slice().reverse().slice(0,6).map((b,i)=>`<div class="row"><div class="g"><div class="t">#${1000+D.bills.length-i}</div><div class="m">${esc(b.items.map(x=>x.n+' ×'+x.q).join(', '))}</div></div><div class="amt">${fmt(b.total)}</div></div>`).join('')}</div>`}
-function dOwner(){const tot=D.bills.reduce((a,b)=>a+b.total,0),low=D.items.filter(x=>x.s<10),cr=D.cred.reduce((a,c)=>a+c.b,0);
-  return `<div class="phone"><div style="display:flex;justify-content:space-between;font-size:11px;opacity:.7"><span>9:41</span><span>📶 🔋</span></div><div style="margin-top:8px;font-size:12px;opacity:.8">${t('සුභ උදෑසනක්','Good morning')} 👋</div><b style="font-size:16px">${esc(S.biz.name||t('ඔබේ ව්‍යාපාරය','Your business'))}</b>
-  <div class="pc"><div style="font-size:11px;opacity:.8">${t('අද විකුණුම්','Today\'s sales')}</div><b style="font:800 22px Inter">${fmt(tot)}</b><div style="font-size:11px;color:#86efac">▲ 12% ${t('ඊයේට වඩා','vs yesterday')}</div></div>
-  <div class="pc" style="display:flex;justify-content:space-between"><div><div style="font-size:11px;opacity:.8">Bills</div><b>${D.bills.length}</b></div>${has('credit')?`<div><div style="font-size:11px;opacity:.8">${t('ණය','Credit')}</div><b>${fmt(cr)}</b></div>`:''}</div>
-  ${low.length?`<div class="pc" style="background:rgba(239,68,68,.25)">🔔 ${t('Stock අඩුයි','Low stock')}: ${esc(low.map(x=>x.n).join(', '))}</div>`:''}
-  ${has('ai')?`<div class="pc">🤖 <i>"${t('අද ලාභය කීයද?','What\'s today\'s profit?')}"</i><div style="margin-top:6px;font-size:12px">${t('අද ඇස්තමේන්තු ලාභය','Estimated profit today')} <b>${fmt(tot*.28)}</b> 📈</div></div>`:''}</div><p class="note" style="text-align:center;margin-top:12px">${t('ඔබ ගෙදර ඉඳන් හෝ ගමනක ඉඳන් කඩේ live බලන්න පුළුවන්','Watch your shop live from anywhere')}</p>`}
-function dMore(){const ex=S.feats.filter(id=>!['barcode','credit','ownerapp','tables','delivery','supplier','expiry','variant','loyalty','wabill','pl','ai'].includes(id));
-  return `<div class="dcard"><h3>✨ ${t('ඔබ තෝරපු අනිත් features','Your other features')}</h3>${ex.length?ex.map(id=>{const f=FM[id];return `<div class="row"><div style="font-size:24px">${f.ic}</div><div class="g"><div class="t">${esc(t(f.si,f.en))}</div><div class="m">${esc(t(f.dsi,f.den))}</div></div><span class="badge g">✓</span></div>`}).join(''):`<p class="note">${t('Demo එකේ ඔබ තෝරපු features ඔක්කොම පේනවා 👍','All your chosen features are shown in this demo 👍')}</p>`}</div>
-  <div class="dcard"><h3>➕ ${t('තව features එකතු කරන්න','Add more features')}</h3><p class="note" style="margin:0 0 10px">${t('ආපහු ගිහින් features වෙනස් කරලා demo එක ආයේ බලන්න පුළුවන්','Go back, change features and try again')}</p><button class="btn ghost" style="width:100%" data-act="dfeat">🧩 ${t('Features වෙනස් කරන්න','Change features')}</button></div>`}
-function renderDemo(){if(!D)demoInit();const V={bill:dBill,stock:dStock,cred:dCred,rep:dRep,owner:dOwner,more:dMore};if(!V[D.tab])D.tab='bill';
+function renderDemo(){if(!D)demoInit();const V={dash:dDash,sales:dSales,pl:dPL,stock:dStock,cred:dCred,more:dMore};if(!V[D.tab])D.tab='dash';
   let el=$('#demo');if(!el){el=document.createElement('div');el.id='demo';el.className='demo';document.body.appendChild(el)}
-  el.innerHTML=`<div class="dtop"><div class="logo">V</div><div><b>${esc(S.biz.name||BRAND)}</b><small>${BRAND} · ${esc(typeName(S.type||'other'))}</small></div><span class="ribbon">DEMO</span></div><div class="dbody" id="dbody">${V[D.tab]()}</div>${dTabs()}<div class="dfoot"><div class="in"><button class="btn ghost" style="flex:0 0 auto" data-act="dclose">← ${t('ආපසු','Back')}</button><button class="btn green" data-act="dwant">✅ ${t('මේ System එක මට ඕනි','I want this system')}</button></div></div>`}
+  const now=new Date();
+  el.innerHTML=`<div class="dtop"><div class="logo">V</div><div><b>${esc(S.biz.name.trim()||t('ඔබේ ව්‍යාපාරය','Your business'))}</b><small>${t('හිමිකරු Dashboard','Owner dashboard')} · ${now.toLocaleDateString(L==='en'?'en-GB':'si-LK',{day:'numeric',month:'short',year:'numeric'})}</small></div><span class="ribbon">DEMO</span></div><div class="dbody" id="dbody">${V[D.tab]()}<p class="note" style="text-align:center">${t('මෙහි දැක්වෙන්නේ නිදර්ශන දත්ත පමණි','Sample data for demonstration only')}</p></div>${dTabs()}<div class="dfoot"><div class="in"><button class="btn ghost" style="flex:0 0 auto" data-act="dclose">← ${t('ආපසු','Back')}</button><button class="btn green" data-act="dwant">✅ ${t('මෙම පද්ධතිය ලබා ගැනීමට කැමැත්තෙමි','I would like this system')}</button></div></div>`}
 function closeDemo(){const el=$('#demo');if(el)el.remove()}
-function sheet(h){$('#modal').innerHTML=`<div class="sheet" data-act="mclose"><div class="box">${h}</div></div>`}
-function addToCart(x,v){const k=x.id+'|'+(v||'');const c=D.cart.find(c=>c.k===k);if(c)c.q++;else D.cart.push({k,id:x.id,n:x.n,p:x.p,q:1,var:v||''})}
-function receipt(b){const pts=Math.floor(b.total/100);return `<h3 style="margin:0">✅ ${t('Bill එක හරි!','Bill done!')}</h3><div class="receipt"><div class="c"><b>${esc(S.biz.name||t('ඔබේ ව්‍යාපාරය','Your business'))}</b><br>${esc(S.biz.addr||S.biz.district||'')}${b.table?'<br>Table T'+b.table:''}${b.deliv?'<br>🛵 Delivery':''}</div><hr>${b.items.map(x=>`<div class="r"><span>${esc(x.n)}${x.var?' ('+esc(x.var)+')':''} ×${x.q}</span><span>${(x.p*x.q).toLocaleString()}</span></div>`).join('')}<hr><div class="r"><b>${t('එකතුව','TOTAL')}</b><b>${b.total.toLocaleString()}</b></div><div class="r"><span>${b.mode==='credit'?t('ණයට','CREDIT'):'CASH'}</span><span>${b.cust||''}</span></div>${has('loyalty')&&b.cust?`<div class="r"><span>🎁 Points +${pts}</span><span></span></div>`:''}<hr><div class="c">${t('ස්තූතියි! නැවත එන්න','Thank you, come again')}<br><small>Powered by ${BRAND}</small></div></div>
-  ${has('wabill')?`<div class="wab">🧾 *${esc(S.biz.name||'Shop')}*\nBill #${1000+D.bills.length} · ${fmt(b.total)}\n${t('ස්තූතියි!','Thank you!')} 🙏</div><p class="note" style="margin-top:-4px">💬 ${t('Customer ගේ WhatsApp එකට bill එක ගියා','Bill sent to customer\'s WhatsApp')}</p>`:''}
-  ${has('sms')?`<p class="note">📩 ${t('Customer ට SMS එකකුත් ගියා','An SMS was also sent')}</p>`:''}
-  <button class="btn big" data-act="mclose">${t('ඊළඟ bill එක','Next bill')}</button>`}
 
 /* ---------- events ---------- */
 const A={
- lang:d=>{L=d.v;try{localStorage.setItem('vp_lang',L)}catch(e){}STEPS.splice(0,STEPS.length,null,t('ඔබේ ව්‍යාපාරය','Your business'),t('සම්බන්ධ කරගන්න','Contact'),t('දැනට තියෙන ක්‍රමය','Current setup'),'Features','Hardware',t('කාලය සහ ගෙවීම','Timing & payment'),'Review');render();if($('#demo'))renderDemo()},
- next:()=>{if(S.step>=1&&!validate(S.step)){render();toast(t('රතු පාටින් තියෙන ඒවා පුරවන්න','Please fill the highlighted fields'));return}if(S.step===0&&S.type&&!S.feats.length)S.feats=TYPES[S.type].pre.slice();S.step=Math.min(7,S.step+1);ERR={};save();render()},
+ lang:d=>{L=d.v;try{localStorage.setItem('vp_lang',L)}catch(e){}render();if($('#demo'))renderDemo()},
+ next:()=>{if(S.step>=1&&!validate(S.step)){render();toast(t('රතු පැහැයෙන් දැක්වෙන කොටස් සම්පූර්ණ කරන්න','Please complete the highlighted fields'));return}if(S.step===0&&S.type&&!S.feats.length)S.feats=TYPES[S.type].pre.slice();S.step=Math.min(7,S.step+1);ERR={};save();render()},
  back:()=>{S.step=Math.max(0,S.step-1);ERR={};save();render()},
  go:d=>{S.step=+d.v;save();render()},
- type:d=>{const ch=S.type!==d.v;S.type=d.v;if(ch)S.feats=TYPES[d.v].pre.slice();delete ERR.type;save();render()},
+ type:d=>{const ch=S.type!==d.v;S.type=d.v;if(ch)S.feats=TYPES[d.v].pre.slice();delete ERR.type;D=null;save();render()},
  pick:d=>{const cur=d.p.split('.').reduce((o,k)=>o[k],S);setPath(d.p,cur===d.v?'':d.v);save();render()},
  prob:d=>{const p=S.cur.problems;S.cur.problems=p.includes(d.v)?p.filter(x=>x!==d.v):p.concat(d.v);save();render()},
- feat:d=>{S.feats=S.feats.includes(d.v)?S.feats.filter(x=>x!==d.v):S.feats.concat(d.v);save();render();bumpPrice()},
+ feat:d=>{const was=discount();S.feats=S.feats.includes(d.v)?S.feats.filter(x=>x!==d.v):S.feats.concat(d.v);save();render();bumpPrice();if(!was&&discount())toast('🎉 '+t('10% පැකේජ වට්ටම යෙදිණි','10% package discount applied'))},
  data:()=>{S.data=!S.data;save();render();bumpPrice()},
  cnt:d=>{if(d.k==='cashiers')S.cashiers=Math.max(1,Math.min(20,S.cashiers+ +d.d));else S.biz.branches=Math.max(1,Math.min(50,(num(S.biz.branches)||1)+ +d.d));save();render();bumpPrice()},
- submit:e=>{if(!validate(7)){render();return}if(!S.ref){const d=new Date();S.ref='VP-'+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(1000+Math.random()*9000)}
+ submit:()=>{if(!validate(7)){render();return}if(!S.ref){const d=new Date();S.ref='VP-'+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(1000+Math.random()*9000)}
    const url=buildMsg();S.sent=true;S.step=8;save();const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();render()},
  demo:()=>{D=null;renderDemo()},
  dclose:()=>closeDemo(),
- dwant:()=>{closeDemo();if(S.step<5)S.step=5;save();render();toast('🎉 '+t('නියමයි! ඉතුරු පියවර ටික ඉවර කරමු','Great! Let\'s finish the last steps'))},
- dfeat:()=>{closeDemo();S.step=4;save();render()},
+ dwant:()=>{closeDemo();if(S.step<5)S.step=5;save();render();toast(t('ස්තූතියි! ඉතිරි පියවර සම්පූර්ණ කරමු','Thank you! Let\'s complete the remaining steps'))},
  dtab:d=>{D.tab=d.v;renderDemo();const b=$('#dbody');if(b)b.scrollTop=0},
- dadd:d=>{const x=D.items[+d.v];if(has('variant')&&x.v){sheet(`<h3 style="margin:0 0 10px">${x.e} ${esc(x.n)} – ${t('Size තෝරන්න','Choose size')}</h3><div class="chips">${x.v.map(v=>`<button class="chip" data-act="dvar" data-i="${x.id}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`);return}addToCart(x);renderDemo()},
- dvar:d=>{addToCart(D.items[+d.i],d.v);$('#modal').innerHTML='';renderDemo()},
- dq:d=>{const c=D.cart[+d.i];c.q+= +d.d;if(c.q<=0)D.cart.splice(+d.i,1);renderDemo()},
- scan:()=>{const x=D.items[Math.floor(Math.random()*D.items.length)];addToCart(x,x.v&&has('variant')?x.v[0]:'');renderDemo();const i=$('#scanin');if(i){i.value='📷 '+x.n;i.classList.add('beep')}toast('📷 Beep! '+x.n)},
- dtable:d=>{D.table=D.table==d.v?'':d.v;renderDemo()},
- ddeliv:()=>{D.deliv=!D.deliv;renderDemo()},
- dpay:d=>{if(!D.cart.length){toast(t('මුලින් items දාන්න','Add items first'));return}const cs=$('#dcust');D.cust=cs?cs.value:'';
-   if(d.v==='credit'&&!D.cust){toast(t('ණයට දෙන්න customer කෙනෙක් තෝරන්න','Choose a customer for credit'));return}
-   const b={items:D.cart.map(c=>({n:c.n,q:c.q,p:c.p,var:c.var})),total:cartTot(),mode:d.v,cust:D.cust,t:'now',table:D.table,deliv:D.deliv};
-   D.cart.forEach(c=>{const x=D.items[c.id];x.s=Math.max(0,x.s-c.q);x.sold+=c.q});D.bills.push(b);
-   if(d.v==='credit'){const cu=D.cred.find(c=>c.n===D.cust);if(cu)cu.b+=b.total}
-   D.cart=[];D.table='';D.deliv=false;renderDemo();sheet(receipt(b))},
- dcpay:d=>{const c=D.cred[+d.i];toast('✅ '+c.n+' '+fmt(c.b)+' '+t('ගෙව්වා','paid'));c.b=0;renderDemo()},
- dgrn:()=>{D.items.forEach(x=>{if(x.s<10)x.s+=20});toast('🚚 '+t('Supplier ගෙන් stock ආවා','Stock received from supplier'));renderDemo()},
- mclose:()=>{$('#modal').innerHTML=''},
+ dper:d=>{D.per=d.v;renderDemo()},
+ dsms:()=>toast('📩 '+t('SMS මතක් කිරීම් 1ක් යවන ලදී (Demo)','1 SMS reminder sent (demo)')),
  none:()=>{}
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.classList.contains('sheet')&&e.target!==el)return;const f=A[el.dataset.act];if(f){if(el.tagName!=='INPUT'&&el.tagName!=='SELECT')e.preventDefault();f(el.dataset,e)}});
-document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.b)return;if(el.type==='checkbox')return;setPath(el.dataset.b,el.value);save()});
-document.addEventListener('change',e=>{const el=e.target;if(el.id==='dcust'&&D){D.cust=el.value;return}if(!el.dataset.b)return;setPath(el.dataset.b,el.type==='checkbox'?el.checked:el.value);save();if(el.type==='checkbox'||el.tagName==='SELECT')render()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='scanin'){e.preventDefault();A.scan()}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){if(el.tagName!=='INPUT'&&el.tagName!=='SELECT')e.preventDefault();f(el.dataset,e)}});
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.b||el.type==='checkbox')return;setPath(el.dataset.b,el.value);save()});
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset.b)return;setPath(el.dataset.b,el.type==='checkbox'?el.checked:el.value);save();if(el.type==='checkbox'||el.tagName==='SELECT')render()});
 lastP=price();
 if(S.sent){S=blank();if(qt&&TYPES[qt]){S.type=qt;S.feats=TYPES[qt].pre.slice()}}
 render();
